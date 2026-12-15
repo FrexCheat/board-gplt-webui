@@ -1,4 +1,9 @@
-shellEmulator: true
+minimumReleaseAgeExcludePrune: true
 trustPolicy: no-downgrade
+shellEmulator: true
+
 patchedDependencies:
   harmonyos-sans-sc-webfont-splitted@1.1.0: patches/harmonyos-sans-sc-webfont-splitted@1.1.0.patch
+
+allowBuilds:
+  vue-demi: true

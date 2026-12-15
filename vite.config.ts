@@ -26,17 +26,21 @@ export default defineConfig({
         "vue",
         "@vueuse/core",
       ],
-      resolvers: [TDesignResolver({
-        library: "vue-next",
-        resolveIcons: true,
-      })],
+      resolvers: [
+        TDesignResolver({
+          library: "vue-next",
+          resolveIcons: true,
+        }),
+      ],
       dts: "src/auto-imports.d.ts",
     }),
     Components({
-      resolvers: [TDesignResolver({
-        library: "vue-next",
-        resolveIcons: true,
-      })],
+      resolvers: [
+        TDesignResolver({
+          library: "vue-next",
+          resolveIcons: true,
+        }),
+      ],
       dts: "src/components.d.ts",
     }),
   ],

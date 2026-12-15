@@ -3,10 +3,22 @@ import { saveAs } from "file-saver";
 import * as XLSX from "xlsx-js-style";
 
 const thinBlackBorder: XLSX.CellStyle["border"] = {
-  top: { style: "thin", color: { rgb: "000000" } },
-  left: { style: "thin", color: { rgb: "000000" } },
-  bottom: { style: "thin", color: { rgb: "000000" } },
-  right: { style: "thin", color: { rgb: "000000" } },
+  top: {
+    style: "thin",
+    color: { rgb: "000000" },
+  },
+  left: {
+    style: "thin",
+    color: { rgb: "000000" },
+  },
+  bottom: {
+    style: "thin",
+    color: { rgb: "000000" },
+  },
+  right: {
+    style: "thin",
+    color: { rgb: "000000" },
+  },
 };
 
 const titleCellStyle: XLSX.CellStyle = {
@@ -122,10 +134,22 @@ export function exportStandings(stuStandings: StudentStanding[], teamStandings: 
     ];
   });
 
-  const teamSheetData = [[`${fileName} - 团队排名`], teamHeader, ...teamRows];
+  const teamSheetData = [
+    [`${fileName} - 团队排名`],
+    teamHeader,
+    ...teamRows,
+  ];
   const teamSheet = XLSX.utils.aoa_to_sheet(teamSheetData);
-  teamSheet["!merges"] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 18 } }];
-  teamSheet["!rows"] = [{ hpt: 34 }, { hpt: 20 }];
+  teamSheet["!merges"] = [
+    {
+      s: { r: 0, c: 0 },
+      e: { r: 0, c: 18 },
+    },
+  ];
+  teamSheet["!rows"] = [
+    { hpt: 34 },
+    { hpt: 20 },
+  ];
   teamSheet["!cols"] = Array.from({ length: 19 }, (_, col) => {
     if (col === 0) {
       return { wch: 6 };
@@ -195,10 +219,22 @@ export function exportStandings(stuStandings: StudentStanding[], teamStandings: 
     stu.score,
   ]);
 
-  const stuSheetData = [[`${fileName} - 个人排名`], stuHeader, ...stuRows];
+  const stuSheetData = [
+    [`${fileName} - 个人排名`],
+    stuHeader,
+    ...stuRows,
+  ];
   const stuSheet = XLSX.utils.aoa_to_sheet(stuSheetData);
-  stuSheet["!merges"] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 24 } }];
-  stuSheet["!rows"] = [{ hpt: 34 }, { hpt: 20 }];
+  stuSheet["!merges"] = [
+    {
+      s: { r: 0, c: 0 },
+      e: { r: 0, c: 24 },
+    },
+  ];
+  stuSheet["!rows"] = [
+    { hpt: 34 },
+    { hpt: 20 },
+  ];
   stuSheet["!cols"] = Array.from({ length: 25 }, (_, col) => {
     if (col === 0) {
       return { wch: 6 };
