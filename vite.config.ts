@@ -1,8 +1,7 @@
 import { fileURLToPath, URL } from "node:url";
-import { TDesignResolver } from "@tdesign-vue-next/auto-import-resolver";
+import tailwindcss from "@tailwindcss/vite";
 import vue from "@vitejs/plugin-vue";
 import AutoImport from "unplugin-auto-import/vite";
-import Components from "unplugin-vue-components/vite";
 import { defineConfig } from "vite";
 import vueDevTools from "vite-plugin-vue-devtools";
 
@@ -21,27 +20,13 @@ export default defineConfig({
   plugins: [
     vue(),
     vueDevTools(),
+    tailwindcss(),
     AutoImport({
       imports: [
         "vue",
         "@vueuse/core",
       ],
-      resolvers: [
-        TDesignResolver({
-          library: "vue-next",
-          resolveIcons: true,
-        }),
-      ],
       dts: "src/auto-imports.d.ts",
-    }),
-    Components({
-      resolvers: [
-        TDesignResolver({
-          library: "vue-next",
-          resolveIcons: true,
-        }),
-      ],
-      dts: "src/components.d.ts",
     }),
   ],
 
@@ -65,11 +50,6 @@ export default defineConfig({
               name: "vue",
               test: /node_modules[\\/](vue|@vue)[\\/]/,
               priority: 25,
-            },
-            {
-              name: "tdesign",
-              test: /node_modules[\\/](@tdesign-vue-next|tdesign-vue-next|tdesign-icons-vue-next)[\\/]/,
-              priority: 20,
             },
             {
               name: "harmonyos",

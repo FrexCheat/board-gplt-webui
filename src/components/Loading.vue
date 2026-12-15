@@ -1,7 +1,11 @@
+<script setup lang="ts">
+import { LoaderCircle } from "@lucide/vue";
+</script>
+
 <template>
   <div class="loading_container">
     <div class="loading">
-      <t-loading loading size="meduim" />
+      <LoaderCircle class="size-6 animate-spin" />
       <span>Loading Standings ......</span>
     </div>
   </div>

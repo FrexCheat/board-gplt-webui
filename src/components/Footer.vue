@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { ArrowUpRight, Mail } from "@lucide/vue";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { GITHUB_REPO } from "@/composables/constant";
 import FooterLogo from "./icon/FooterLogo.vue";
+import GitHubLogo from "./icon/GitHubLogo.vue";
 </script>
 
 <template>
@@ -13,38 +16,25 @@ import FooterLogo from "./icon/FooterLogo.vue";
       <span>Online Board Service of GPLT</span>
     </div>
     <div class="footer_links">
-      <t-link size="large" href="/">
-        <template #suffix-icon>
-          <arrow-right-up-icon
-            fill-color="transparent"
-            stroke-color="currentColor"
-            :stroke-width="2"
-          />
-        </template>
+      <a class="footer_link" href="/">
         Home
-      </t-link>
-      <t-link size="large" :href="GITHUB_REPO" target="_blank">
-        <template #suffix-icon>
-          <logo-github-filled-icon
-            fill-color="currentColor"
-            stroke-color="currentColor"
-            :stroke-width="2.5"
-          />
-        </template>
+        <ArrowUpRight class="size-4" :stroke-width="2" />
+      </a>
+      <a class="footer_link" :href="GITHUB_REPO" target="_blank" rel="noopener noreferrer">
         Repo
-      </t-link>
-      <t-tooltip content="frexdeveloper@gmail.com" placement="right">
-        <t-link size="large" href="mailto:frexdeveloper@gmail.com">
-          <template #suffix-icon>
-            <mail-icon
-              fill-color="transparent"
-              stroke-color="currentColor"
-              :stroke-width="2"
-            />
-          </template>
-          Mail
-        </t-link>
-      </t-tooltip>
+        <GitHubLogo class="size-4" />
+      </a>
+      <Tooltip>
+        <TooltipTrigger as-child>
+          <a class="footer_link" href="mailto:frexdeveloper@gmail.com">
+            Mail
+            <Mail class="size-4" :stroke-width="2" />
+          </a>
+        </TooltipTrigger>
+        <TooltipContent side="right">
+          frexdeveloper@gmail.com
+        </TooltipContent>
+      </Tooltip>
     </div>
     <div class="footer_info">
       <span font-500>© 2023-2026 ZZULI GPLT Contest Board</span>
@@ -93,5 +83,20 @@ import FooterLogo from "./icon/FooterLogo.vue";
   display: flex;
   gap: 2.5rem;
   justify-content: center;
+}
+
+.footer_link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1rem;
+  line-height: 1;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer_link:hover {
+  text-decoration: underline;
 }
 </style>

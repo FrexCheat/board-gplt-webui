@@ -16,6 +16,7 @@ export default antfu(
       "cache/**/*",
       "node_modules/**/*",
       "data/**/*",
+      "src/components/ui/**/*",
       "*.html",
     ],
   },

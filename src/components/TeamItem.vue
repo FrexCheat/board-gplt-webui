@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { TeamStanding } from "@/libs/types";
 import { Md5 } from "ts-md5";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 const props = defineProps<{
   id: string;
@@ -33,71 +34,86 @@ function isRenderByVisible() {
         <div class="p-head">
           <img :src="`/data/logos/${Md5.hashStr(props.standingData.school).substring(0, 8)}.webp`" alt="logo">
         </div>
-        <div class="p-pipe">
-          <t-tooltip placement="bottom" :content="`${props.standingData.part1.score} / 1000`">
-            <img
-              src="../assets/images/progress/pipe-filled-lv-1.png"
-              alt="l1"
-              class="p-level"
-              :style="`width:${props.standingData.part1.ratio}%`"
-            >
-            <img
-              src="../assets/images/progress/node-lv-1.png"
-              alt="l1-node"
-              class="p-level-node"
-            >
-          </t-tooltip>
-        </div>
+        <Tooltip>
+          <TooltipTrigger as-child>
+            <div class="p-pipe">
+              <img
+                src="../assets/images/progress/pipe-filled-lv-1.png"
+                alt="l1"
+                class="p-level"
+                :style="`width:${props.standingData.part1.ratio}%`"
+              >
+              <img
+                src="../assets/images/progress/node-lv-1.png"
+                alt="l1-node"
+                class="p-level-node"
+              >
+            </div>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            {{ props.standingData.part1.score }} / 1000
+          </TooltipContent>
+        </Tooltip>
         <div class="p-node" />
-        <div class="p-pipe">
-          <t-tooltip placement="bottom" :content="`${props.standingData.part2.score} / 1000`">
-            <img
-              v-if="props.standingData.part1.status"
-              src="../assets/images/progress/pipe-filled-lv-2.png"
-              alt="l2"
-              class="p-level"
-              :style="`width:${props.standingData.part2.ratio}%`"
-            >
-            <img
-              v-else
-              src="../assets/images/progress/pipe-filled-normal.png"
-              alt="l2"
-              class="p-level"
-              :style="`width:${props.standingData.part2.ratio}%`"
-            >
-          </t-tooltip>
-          <img
-            v-if="props.standingData.part1.status"
-            src="../assets/images/progress/node-lv-2.png"
-            alt="l2-node"
-            class="p-level-node"
-          >
-        </div>
+        <Tooltip>
+          <TooltipTrigger as-child>
+            <div class="p-pipe">
+              <img
+                v-if="props.standingData.part1.status"
+                src="../assets/images/progress/pipe-filled-lv-2.png"
+                alt="l2"
+                class="p-level"
+                :style="`width:${props.standingData.part2.ratio}%`"
+              >
+              <img
+                v-else
+                src="../assets/images/progress/pipe-filled-normal.png"
+                alt="l2"
+                class="p-level"
+                :style="`width:${props.standingData.part2.ratio}%`"
+              >
+              <img
+                v-if="props.standingData.part1.status"
+                src="../assets/images/progress/node-lv-2.png"
+                alt="l2-node"
+                class="p-level-node"
+              >
+            </div>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            {{ props.standingData.part2.score }} / 1000
+          </TooltipContent>
+        </Tooltip>
         <div class="p-node" />
-        <div class="p-pipe">
-          <t-tooltip placement="bottom" :content="`${props.standingData.part3.score} / 900`">
-            <img
-              v-if="props.standingData.part2.status"
-              src="../assets/images/progress/pipe-filled-lv-3.png"
-              alt="l3"
-              class="p-level"
-              :style="`width:${props.standingData.part3.ratio}%`"
-            >
-            <img
-              v-else
-              src="../assets/images/progress/pipe-filled-normal.png"
-              alt="l3"
-              class="p-level"
-              :style="`width:${props.standingData.part3.ratio}%`"
-            >
-          </t-tooltip>
-          <img
-            v-if="props.standingData.part2.status"
-            src="../assets/images/progress/node-lv-3.png"
-            alt="l3-node"
-            class="p-level-node"
-          >
-        </div>
+        <Tooltip>
+          <TooltipTrigger as-child>
+            <div class="p-pipe">
+              <img
+                v-if="props.standingData.part2.status"
+                src="../assets/images/progress/pipe-filled-lv-3.png"
+                alt="l3"
+                class="p-level"
+                :style="`width:${props.standingData.part3.ratio}%`"
+              >
+              <img
+                v-else
+                src="../assets/images/progress/pipe-filled-normal.png"
+                alt="l3"
+                class="p-level"
+                :style="`width:${props.standingData.part3.ratio}%`"
+              >
+              <img
+                v-if="props.standingData.part2.status"
+                src="../assets/images/progress/node-lv-3.png"
+                alt="l3-node"
+                class="p-level-node"
+              >
+            </div>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            {{ props.standingData.part3.score }} / 900
+          </TooltipContent>
+        </Tooltip>
         <div class="p-end" />
         <div class="standing_item_row_rank">
           <span>{{ props.standingData.score }}</span>

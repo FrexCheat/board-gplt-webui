@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { TableProps } from "tdesign-vue-next";
 import type {
   IContest,
   IRanking,
@@ -8,9 +7,48 @@ import type {
   StudentStanding,
   TeamStanding,
 } from "@/libs/types";
+import { Check, ChevronDown, CloudDownload, User, Users, X } from "@lucide/vue";
+import Loading from "@/components/Loading.vue";
+import StudentItem from "@/components/StudentItem.vue";
+import TeamItem from "@/components/TeamItem.vue";
+import { Button } from "@/components/ui/button";
+import {
+  Combobox,
+  ComboboxAnchor,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxItemIndicator,
+  ComboboxList,
+  ComboboxTrigger,
+  ComboboxViewport,
+} from "@/components/ui/combobox";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useQueryData } from "@/composables/useQueryData";
 import { buildStudentBoard, buildTeamBoard } from "@/libs/core/board";
 import { exportStandings } from "@/libs/core/export";
+
+interface AnswerTableRow {
+  id: string;
+  rank: number;
+  name: string;
+  part1: number;
+  part2: number;
+  part3: number;
+  score: number;
+  [key: string]: string | number;
+}
+
+interface AnswerTableColumn {
+  title: string;
+  colKey: string;
+  align?: "center";
+  width?: number;
+  className?: string;
+  fixed?: "left" | "right";
+}
 
 const contestData = ref({} as IContest);
 const studentsData = ref<IStudent[]>([]);
@@ -28,14 +66,15 @@ const firstLoaded = ref(false);
 const currentTab = ref(0);
 
 const isModalVisible = ref(false);
-const tableData = ref<TableProps["data"]>([]);
+const tableData = ref<AnswerTableRow[]>([]);
 
-const tableColumns = ref<TableProps["columns"]>([
+const tableColumns = ref<AnswerTableColumn[]>([
   {
     title: "#",
     colKey: "rank",
     align: "center",
     width: 60,
+    className: "sticky left-0 z-20",
     fixed: "left",
   },
   {
@@ -43,6 +82,7 @@ const tableColumns = ref<TableProps["columns"]>([
     colKey: "name",
     align: "center",
     width: 90,
+    className: "sticky left-[60px] z-20",
     fixed: "left",
   },
   {
@@ -173,6 +213,7 @@ const tableColumns = ref<TableProps["columns"]>([
     colKey: "score",
     align: "center",
     width: 70,
+    className: "sticky right-0 z-20",
     fixed: "right",
   },
 ]);
@@ -182,10 +223,10 @@ const selectedSchools = ref<string[]>([]);
 const selectedStudentsStandings = ref<StudentStanding[]>([]);
 const selectedTeamsStandings = ref<TeamStanding[]>([]);
 
-function buildStudentTableData(data: StudentStanding[]): TableProps["data"] {
-  const res: TableProps["data"] = [];
+function buildStudentTableData(data: StudentStanding[]): AnswerTableRow[] {
+  const res: AnswerTableRow[] = [];
   data.forEach((student) => {
-    let _result = {
+    const _result: AnswerTableRow = {
       id: student.id,
       rank: student.rank,
       name: student.name,
@@ -195,10 +236,7 @@ function buildStudentTableData(data: StudentStanding[]): TableProps["data"] {
       score: student.score,
     };
     student.problems_score.forEach((p) => {
-      _result = {
-        ..._result,
-        [`${p.label}`]: p.score,
-      };
+      _result[`${p.label}`] = p.score;
     });
     res.push(_result);
   });
@@ -222,6 +260,12 @@ function onSelectedSchoolsChange() {
   selectedStudentsStandings.value = studentsStandings.value.filter(student => selectedSchools.value.length === 0 || selectedSchools.value.includes(student.school));
   selectedTeamsStandings.value = teamsStandings.value.filter(team => selectedSchools.value.length === 0 || selectedSchools.value.includes(team.school));
 }
+
+function clearSelectedSchools() {
+  selectedSchools.value = [];
+}
+
+watch(selectedSchools, onSelectedSchoolsChange, { deep: true });
 
 watch(data, async () => {
   if (data.value === null || data.value === undefined) {
@@ -270,63 +314,81 @@ watch(data, async () => {
       <div class="tabs_container">
         <div class="tabs_section">
           <div class="tabs_items_left">
-            <t-button
-              ghost
-              :variant="currentTab === 0 ? 'outline' : 'dashed'"
+            <Button
+              variant="ghost"
+              class="board-button"
+              :class="{ 'board-button-dashed': currentTab !== 0 }"
               @click="currentTab = 0"
             >
-              <template #icon>
-                <usergroup-icon
-                  fill-color="transparent"
-                  stroke-color="currentColor"
-                  :stroke-width="2"
-                />
-              </template>
+              <Users class="size-4" :stroke-width="2" />
               团队排名
-            </t-button>
-            <t-button
-              ghost
-              :variant="currentTab === 1 ? 'outline' : 'dashed'"
+            </Button>
+            <Button
+              variant="ghost"
+              class="board-button"
+              :class="{ 'board-button-dashed': currentTab !== 1 }"
               @click="currentTab = 1"
             >
-              <template #icon>
-                <user-icon
-                  fill-color="transparent"
-                  stroke-color="currentColor"
-                  :stroke-width="2"
-                />
-              </template>
+              <User class="size-4" :stroke-width="2" />
               个人排名
-            </t-button>
+            </Button>
           </div>
           <div class="tabs_items_right">
-            <t-button
-              ghost
-              variant="outline"
+            <Button
+              variant="ghost"
+              class="board-button"
               @click="exportStandings(studentsStandings, teamsStandings, contestData.title)"
             >
-              <template #icon>
-                <cloud-download-icon
-                  fill-color="transparent"
-                  stroke-color="currentColor"
-                  :stroke-width="2"
-                />
-              </template>
+              <CloudDownload class="size-4" :stroke-width="2" />
               导出榜单数据
-            </t-button>
+            </Button>
           </div>
         </div>
       </div>
 
       <div class="selector_container">
-        <t-select
-          v-model="selectedSchools"
-          :options="optionalSchools"
-          placeholder="筛选学校"
-          :on-change="onSelectedSchoolsChange"
-          multiple
-          clearable
-        />
+        <div class="school_select">
+          <Combobox v-model="selectedSchools" multiple>
+            <ComboboxAnchor class="relative w-full">
+              <ComboboxTrigger as-child>
+                <Button variant="outline" class="school-select-trigger">
+                  <span class="truncate">
+                    {{ selectedSchools.length > 0 ? selectedSchools.join("、") : "筛选学校" }}
+                  </span>
+                  <ChevronDown class="size-4 shrink-0 opacity-60" />
+                </Button>
+              </ComboboxTrigger>
+              <Button
+                v-if="selectedSchools.length > 0"
+                variant="ghost"
+                size="icon-xs"
+                class="school-select-clear"
+                aria-label="清空学校筛选"
+                @click.stop="clearSelectedSchools"
+              >
+                <X class="size-3.5" />
+              </Button>
+            </ComboboxAnchor>
+            <ComboboxList align="start">
+              <ComboboxInput placeholder="搜索学校..." />
+              <ComboboxEmpty>未找到学校</ComboboxEmpty>
+              <ComboboxViewport>
+                <ComboboxGroup>
+                  <ComboboxItem
+                    v-for="school in optionalSchools"
+                    :key="school.value"
+                    :value="school.value"
+                  >
+                    <span class="truncate">{{ school.label }}</span>
+                    <ComboboxItemIndicator>
+                      <Check class="size-4" />
+                    </ComboboxItemIndicator>
+                  </ComboboxItem>
+                </ComboboxGroup>
+              </ComboboxViewport>
+            </ComboboxList>
+          </Combobox>
+        </div>
       </div>
 
       <div class="standing_wrapper">
@@ -355,25 +417,53 @@ watch(data, async () => {
       </div>
     </div>
   </main>
-  <t-dialog
-    v-model:visible="isModalVisible"
-    attach="body"
-    destroy-on-close
-    close-on-overlay-click
-    :header="false"
-    :footer="false"
-    :close-btn="false"
-    width="90%"
-    placement="center"
-  >
-    <t-base-table
-      row-key="id"
-      :data="tableData"
-      :columns="tableColumns"
-      table-layout="fixed"
-      bordered
-    />
-  </t-dialog>
+
+  <Dialog v-model:open="isModalVisible">
+    <DialogContent
+      :show-close-button="false"
+      class="answer-dialog"
+    >
+      <DialogTitle class="sr-only">
+        学生答题情况
+      </DialogTitle>
+      <DialogDescription class="sr-only">
+        {{ contestData.title }} 学生答题详情
+      </DialogDescription>
+      <div class="answer_dialog_body">
+        <Table class="answer-table w-full min-w-[1345px] table-fixed">
+          <colgroup>
+            <col v-for="col in tableColumns" :key="col.colKey" :style="{ width: `${col.width}px` }">
+          </colgroup>
+          <TableHeader class="[&_tr]:border-b-0">
+            <TableRow class="border-0 hover:bg-transparent">
+              <TableHead
+                v-for="col in tableColumns"
+                :key="col.colKey"
+                :class="col.className"
+              >
+                {{ col.title }}
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow
+              v-for="row in tableData"
+              :key="row.id"
+              class="border-0 hover:bg-transparent"
+            >
+              <TableCell
+                v-for="col in tableColumns"
+                :key="col.colKey"
+                :class="col.className"
+              >
+                {{ row[col.colKey] ?? "" }}
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </div>
+    </DialogContent>
+  </Dialog>
 </template>
 
 <style scoped>
@@ -456,7 +546,58 @@ watch(data, async () => {
   margin-top: 1rem;
 }
 
-.selector_container .t-select__wrap {
+.school_select {
   width: 1270px;
+  max-width: 100%;
+}
+
+.board-button {
+  height: 2rem;
+  padding: 0 1rem;
+  gap: 0.375rem;
+  color: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 70%, transparent);
+  border-radius: 0.375rem;
+  background-color: transparent;
+}
+
+.board-button:hover {
+  color: var(--primary);
+  background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.board-button-dashed {
+  border-style: dashed;
+}
+
+.school-select-trigger {
+  width: 100%;
+  height: 2rem;
+  justify-content: space-between;
+  padding: 0 3.5rem 0 0.75rem;
+  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid #4b4b4b;
+  border-radius: 0.375rem;
+  background-color: rgba(36, 36, 36, 0.8);
+}
+
+.school-select-trigger:hover,
+.school-select-trigger[aria-expanded="true"] {
+  color: rgba(255, 255, 255, 0.9);
+  border-color: var(--primary);
+  background-color: rgba(36, 36, 36, 0.9);
+}
+
+.school-select-clear {
+  position: absolute;
+  top: 50%;
+  right: 2rem;
+  transform: translateY(-50%);
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.school-select-clear:hover {
+  color: #ffffff;
+  background-color: transparent;
 }
 </style>
