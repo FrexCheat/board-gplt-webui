@@ -62,18 +62,23 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             {
+              name: "vue",
+              test: /node_modules[\\/](vue|@vue)[\\/]/,
+              priority: 25,
+            },
+            {
               name: "tdesign",
               test: /node_modules[\\/](@tdesign-vue-next|tdesign-vue-next|tdesign-icons-vue-next)[\\/]/,
               priority: 20,
             },
             {
-              name: "vue",
-              test: /node_modules[\\/](vue|@vue)[\\/]/,
+              name: "harmonyos",
+              test: /node_modules[\\/](harmonyos-sans-sc-webfont-splitted)[\\/]/,
               priority: 15,
             },
             {
-              name: "harmonyos",
-              test: /node_modules[\\/](harmonyos-sans-sc-webfont-splitted)[\\/]/,
+              name: "xlsx",
+              test: /node_modules[\\/](xlsx-js-style)[\\/]/,
               priority: 15,
             },
             {
