@@ -119,7 +119,7 @@ const sections = computed<PioneerSection[]>(() => [
                   v-if="entry.team_name"
                   class="entry-team"
                 >
-                  <span class="entry-label">战队：</span>{{ entry.team_name }}
+                  <span class="entry-label">队伍：</span>{{ entry.team_name }}
                 </span>
               </div>
               <div class="entry-meta">

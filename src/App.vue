@@ -15,7 +15,7 @@ import { GITHUB_ISSUES, GITHUB_PULLREQUESTS, GITHUB_REPO } from "@/composables/c
     <div class="relative min-w-300">
       <nav
         aria-label="项目链接"
-        class="absolute top-0 right-0 z-30 flex flex-row gap-2 pt-2 pr-4"
+        class="absolute top-0 right-0 z-30 flex flex-row gap-5 pt-2 pr-4"
       >
         <a
           target="_blank"
@@ -54,7 +54,7 @@ import { GITHUB_ISSUES, GITHUB_PULLREQUESTS, GITHUB_REPO } from "@/composables/c
 
       <Standing />
 
-      <footer class="mt-20 mb-12 flex flex-col items-center justify-center gap-6">
+      <footer class="mt-14 mb-20 flex flex-col items-center justify-center gap-6">
         <div class="flex flex-row items-center justify-center gap-4">
           <FooterLogo
             id="footer-logo"
