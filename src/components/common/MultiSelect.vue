@@ -53,8 +53,11 @@ const displayText = computed(() => {
     : model.value.join(props.separator);
 });
 
-function clearSelection() {
+async function clearSelection(event: MouseEvent) {
+  const anchor = (event.currentTarget as HTMLElement).parentElement;
   model.value = [];
+  await nextTick();
+  anchor?.querySelector<HTMLElement>("button")?.focus();
 }
 </script>
 
@@ -80,6 +83,7 @@ function clearSelection() {
       </ComboboxTrigger>
       <Button
         v-if="model.length > 0"
+        type="button"
         size="icon-xs"
         variant="ghost"
         :aria-label="clearLabel"
