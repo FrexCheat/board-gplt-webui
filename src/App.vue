@@ -7,8 +7,17 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 
 <template>
   <TooltipProvider>
-    <NavBar />
-    <Standing />
-    <Footer />
+    <div class="main_container">
+      <NavBar />
+      <Standing />
+      <Footer />
+    </div>
   </TooltipProvider>
 </template>
+
+<style scoped>
+.main_container {
+  position: relative;
+  min-width: 1200px;
+}
+</style>

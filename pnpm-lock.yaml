@@ -69,9 +69,6 @@ importers:
       eslint-plugin-format:
         specifier: ^2.0.1
         version: 2.0.1(eslint@10.17.0(jiti@2.7.0))
-      jiti:
-        specifier: ^2.7.0
-        version: 2.7.0
       npm-run-all2:
         specifier: ^9.1.0
         version: 9.1.0

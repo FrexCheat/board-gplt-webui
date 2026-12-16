@@ -5,7 +5,7 @@ import GitHubLogo from "./icon/GitHubLogo.vue";
 </script>
 
 <template>
-  <header class="navbar">
+  <nav class="navbar" aria-label="项目链接">
     <a
       class="navbar_link"
       :href="GITHUB_REPO"
@@ -33,19 +33,20 @@ import GitHubLogo from "./icon/GitHubLogo.vue";
     >
       <GitPullRequest class="size-[27px]" :stroke-width="2" />
     </a>
-  </header>
+  </nav>
 </template>
 
 <style scoped>
 .navbar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 30;
   display: flex;
   flex-direction: row;
-  justify-content: flex-end;
   gap: 0.5rem;
   padding-top: 0.5rem;
-  padding-bottom: 1.25rem;
   padding-right: 1rem;
-  width: 100%;
 }
 
 .navbar_link {

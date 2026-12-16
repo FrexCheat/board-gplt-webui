@@ -1,7 +1,19 @@
 <script setup lang="ts">
 import type { TeamStanding } from "@/libs/types";
 import { Md5 } from "ts-md5";
+import progressDark from "@/assets/images/progress/progress-dark.png";
+import progressL1 from "@/assets/images/progress/progress-l1.png";
+import progressL2 from "@/assets/images/progress/progress-l2.png";
+import progressL3 from "@/assets/images/progress/progress-l3.png";
+import progressPipe1 from "@/assets/images/progress/progress-pipe1.png";
+import progressPipe2 from "@/assets/images/progress/progress-pipe2.png";
+import progressPipe3 from "@/assets/images/progress/progress-pipe3.png";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  TEAM_PART1_MAX_SCORE,
+  TEAM_PART2_MAX_SCORE,
+  TEAM_PART3_MAX_SCORE,
+} from "@/composables/constant";
 
 const props = defineProps<{
   id: string;
@@ -11,6 +23,13 @@ const props = defineProps<{
 
 const el = ref(null);
 const isVisible = useElementVisibility(el);
+
+const advancedIncluded = computed(() => props.standingData.part1.status);
+const summitIncluded = computed(() => props.standingData.part2.status);
+
+function circleLeft(ratio: number) {
+  return `${Math.max(0, (Math.min(100, Math.max(0, ratio)) / 100) * 240 - 24)}px`;
+}
 
 function isRenderByVisible() {
   return isVisible.value || props.idx < 32;
@@ -31,90 +50,80 @@ function isRenderByVisible() {
         <div class="standing_item_row_rank">
           <span>{{ props.standingData.rank }}</span>
         </div>
-        <div class="p-head">
-          <img :src="`/data/logos/${Md5.hashStr(props.standingData.school).substring(0, 8)}.webp`" alt="logo">
+        <div class="pipes">
+          <div class="head">
+            <img :src="`/data/logos/${Md5.hashStr(props.standingData.school).substring(0, 8)}.webp`" alt="logo">
+          </div>
+          <Tooltip>
+            <TooltipTrigger as-child>
+              <div class="pipe">
+                <img
+                  :src="progressPipe1"
+                  class="progress"
+                  :style="{ width: `${Math.min(100, props.standingData.part1.ratio)}%` }"
+                  alt="progress"
+                >
+                <img
+                  v-if="!advancedIncluded"
+                  :src="progressL1"
+                  class="circle"
+                  :style="{ left: circleLeft(props.standingData.part1.ratio) }"
+                  alt="node"
+                >
+              </div>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              {{ props.standingData.part1.score }} / {{ TEAM_PART1_MAX_SCORE }}
+            </TooltipContent>
+          </Tooltip>
+          <div :class="props.standingData.part1.score >= TEAM_PART1_MAX_SCORE ? 'node1' : 'node'" />
+          <Tooltip>
+            <TooltipTrigger as-child>
+              <div class="pipe">
+                <img
+                  :src="advancedIncluded ? progressPipe2 : progressDark"
+                  class="progress"
+                  :style="{ width: `${Math.min(100, props.standingData.part2.ratio)}%` }"
+                  alt="progress"
+                >
+                <img
+                  v-if="advancedIncluded && !summitIncluded"
+                  :src="progressL2"
+                  class="circle"
+                  :style="{ left: circleLeft(props.standingData.part2.ratio) }"
+                  alt="node"
+                >
+              </div>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              {{ props.standingData.part2.score }} / {{ TEAM_PART2_MAX_SCORE }}
+            </TooltipContent>
+          </Tooltip>
+          <div :class="props.standingData.part2.score >= TEAM_PART2_MAX_SCORE ? 'node2' : 'node'" />
+          <Tooltip>
+            <TooltipTrigger as-child>
+              <div class="pipe">
+                <img
+                  :src="summitIncluded ? progressPipe3 : progressDark"
+                  class="progress"
+                  :style="{ width: `${Math.min(100, props.standingData.part3.ratio)}%` }"
+                  alt="progress"
+                >
+                <img
+                  v-if="summitIncluded"
+                  :src="progressL3"
+                  class="circle"
+                  :style="{ left: circleLeft(props.standingData.part3.ratio) }"
+                  alt="node"
+                >
+              </div>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              {{ props.standingData.part3.score }} / {{ TEAM_PART3_MAX_SCORE }}
+            </TooltipContent>
+          </Tooltip>
+          <div class="tail" />
         </div>
-        <Tooltip>
-          <TooltipTrigger as-child>
-            <div class="p-pipe">
-              <img
-                src="../assets/images/progress/pipe-filled-lv-1.png"
-                alt="l1"
-                class="p-level"
-                :style="`width:${props.standingData.part1.ratio}%`"
-              >
-              <img
-                src="../assets/images/progress/node-lv-1.png"
-                alt="l1-node"
-                class="p-level-node"
-              >
-            </div>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">
-            {{ props.standingData.part1.score }} / 1000
-          </TooltipContent>
-        </Tooltip>
-        <div class="p-node" />
-        <Tooltip>
-          <TooltipTrigger as-child>
-            <div class="p-pipe">
-              <img
-                v-if="props.standingData.part1.status"
-                src="../assets/images/progress/pipe-filled-lv-2.png"
-                alt="l2"
-                class="p-level"
-                :style="`width:${props.standingData.part2.ratio}%`"
-              >
-              <img
-                v-else
-                src="../assets/images/progress/pipe-filled-normal.png"
-                alt="l2"
-                class="p-level"
-                :style="`width:${props.standingData.part2.ratio}%`"
-              >
-              <img
-                v-if="props.standingData.part1.status"
-                src="../assets/images/progress/node-lv-2.png"
-                alt="l2-node"
-                class="p-level-node"
-              >
-            </div>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">
-            {{ props.standingData.part2.score }} / 1000
-          </TooltipContent>
-        </Tooltip>
-        <div class="p-node" />
-        <Tooltip>
-          <TooltipTrigger as-child>
-            <div class="p-pipe">
-              <img
-                v-if="props.standingData.part2.status"
-                src="../assets/images/progress/pipe-filled-lv-3.png"
-                alt="l3"
-                class="p-level"
-                :style="`width:${props.standingData.part3.ratio}%`"
-              >
-              <img
-                v-else
-                src="../assets/images/progress/pipe-filled-normal.png"
-                alt="l3"
-                class="p-level"
-                :style="`width:${props.standingData.part3.ratio}%`"
-              >
-              <img
-                v-if="props.standingData.part2.status"
-                src="../assets/images/progress/node-lv-3.png"
-                alt="l3-node"
-                class="p-level-node"
-              >
-            </div>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">
-            {{ props.standingData.part3.score }} / 900
-          </TooltipContent>
-        </Tooltip>
-        <div class="p-end" />
         <div class="standing_item_row_rank">
           <span>{{ props.standingData.score }}</span>
         </div>
@@ -129,34 +138,37 @@ function isRenderByVisible() {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  /* 8px */
-  width: 1270px;
-  height: 115px;
-  padding: 1.25rem 0.625rem;
-  /* 20px 10px */
+  width: 100%;
+  padding: 12px 5px;
+  transition: background 0.3s;
 }
 
 .standing_item_container:nth-child(odd) {
-  background-color: rgba(75, 85, 99, 0.3);
-  /* gray-600 with 30% opacity */
+  background-color: hsla(0, 0%, 0%, 0.2);
+}
+
+.standing_item_container:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+  cursor: pointer;
 }
 
 .standing_item_title {
-  padding-left: 210px;
+  padding-left: calc(10% + 50px);
 }
 
 .standing_item_row_container {
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  width: 1270px;
+  width: 100%;
 }
 
 .standing_item_row_rank {
   display: inline-flex;
+  flex: 0 0 10%;
   justify-content: center;
   align-items: center;
-  width: 160px;
+  width: 10%;
 }
 
 .standing_item_row_rank span {
@@ -168,67 +180,92 @@ function isRenderByVisible() {
   /* 30px */
 }
 
-.p-head {
+.pipes {
+  display: inline-block;
+  flex: 0 0 80%;
+  width: 80%;
+  font-size: 0;
+  white-space: nowrap;
+}
+
+.pipes > div {
   position: relative;
   display: inline-block;
   vertical-align: middle;
-  width: 45px;
-  height: 50px;
-  background-image: url("../assets/images/progress/head.png");
 }
 
-.p-head img {
+.head {
+  width: 45px;
+  height: 50px;
+  background-image: url("../assets/images/progress/progress-head.png");
+}
+
+.head img {
+  display: inline-block;
   width: 40px;
   height: 40px;
-  margin-top: 5px;
-  margin-bottom: 5px;
-  margin-left: 5px;
-  margin-right: 5px;
+  max-width: none;
+  margin: 6px 5px;
+  overflow: hidden;
+  border-radius: 50%;
 }
 
-.p-end {
-  position: relative;
-  display: inline-block;
-  vertical-align: middle;
-  width: 45px;
-  height: 50px;
-  background-image: url("../assets/images/progress/end.png");
-}
-
-.p-pipe {
-  position: relative;
-  display: inline-block;
-  vertical-align: middle;
-  width: 260px;
+.pipe {
+  width: 240px;
   height: 28px;
-  background-image: url("../assets/images/progress/pipe.png");
+  background-image: url("../assets/images/progress/progress-pipe.png");
 }
 
-.p-node {
+.pipe img {
+  display: inline;
+}
+
+.progress {
   position: relative;
-  display: inline-block;
-  vertical-align: middle;
-  width: 25px;
-  height: 40px;
-  background-image: url("../assets/images/progress/node.png");
-  background-repeat: no-repeat;
-}
-
-.p-level-node {
-  position: absolute;
-  display: inline-block;
-  vertical-align: middle;
-  z-index: 10;
-  margin-top: -13px;
-  margin-left: -5px;
-}
-
-.p-level {
-  position: relative;
-  display: inline-block;
-  vertical-align: middle;
   z-index: 1;
   top: 4px;
+  display: inline-block;
   height: 20px;
+  max-width: none;
+  vertical-align: middle;
+}
+
+.circle {
+  position: absolute;
+  z-index: 10;
+  display: inline-block;
+  max-width: none;
+  margin: -13px 0 0;
+  vertical-align: middle;
+}
+
+.node {
+  position: relative;
+  z-index: 2;
+  width: 25px;
+  height: 40px;
+  background-image: url("../assets/images/progress/progress-node1.png");
+}
+
+.node1 {
+  position: relative;
+  z-index: 2;
+  width: 25px;
+  height: 40px;
+  background-image: url("../assets/images/progress/progress-node2.png");
+}
+
+.node2 {
+  position: relative;
+  z-index: 2;
+  width: 25px;
+  height: 40px;
+  background-image: url("../assets/images/progress/progress-node3.png");
+}
+
+.tail {
+  width: 45px;
+  height: 50px;
+  background-image: url("../assets/images/progress/progress-tail.png");
 }
 </style>
