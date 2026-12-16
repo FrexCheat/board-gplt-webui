@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { PioneerBoardData, PioneerEntry } from "@/libs/types";
+import { Md5 } from "ts-md5";
 import badgeAdvancer from "@/assets/images/pioneer/badge-advancer.png";
 import badgeAdvanceTeam from "@/assets/images/pioneer/badge-advanceTeam.png";
 import badgeCoder from "@/assets/images/pioneer/badge-coder.png";
@@ -105,7 +106,15 @@ const sections = computed<PioneerSection[]>(() => [
             </td>
             <td class="cell-name table-cell">
               <div class="entry-main">
-                <span class="entry-name">{{ entry.name }}</span>
+                <span class="entry-primary">
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    class="entry-logo"
+                    :src="`/data/logos/${Md5.hashStr(entry.school).substring(0, 8)}.webp`"
+                  >
+                  <span class="entry-name">{{ entry.name }}</span>
+                </span>
                 <span
                   v-if="entry.team_name"
                   class="entry-team"
@@ -225,12 +234,26 @@ const sections = computed<PioneerSection[]>(() => [
   display: flex;
   flex-wrap: wrap;
   gap: 0 16px;
-  align-items: baseline;
+  align-items: center;
+}
+
+.entry-primary {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 30%;
+}
+
+.entry-logo {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 .entry-name {
   display: inline-block;
-  min-width: 30%;
 }
 
 .entry-label {
