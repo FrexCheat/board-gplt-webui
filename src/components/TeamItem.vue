@@ -16,11 +16,14 @@ import {
   TEAM_PART3_MAX_SCORE,
 } from "@/composables/constant";
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   id: string;
   idx: number;
   standingData: TeamStanding;
-}>();
+  highlighted?: boolean;
+}>(), {
+  highlighted: false,
+});
 
 const el = ref(null);
 const isVisible = useElementVisibility(el);
@@ -59,6 +62,7 @@ function isRenderByVisible() {
   <div
     ref="el"
     class="standing-item"
+    :class="{ 'standing-item--highlighted': props.highlighted }"
   >
     <div v-if="isRenderByVisible()">
       <div class="standing-item-title">
@@ -185,6 +189,15 @@ function isRenderByVisible() {
 .standing-item:hover {
   cursor: pointer;
   background-color: rgba(0, 0, 0, 0.1);
+}
+
+.standing-item.standing-item--highlighted,
+.standing-item.standing-item--highlighted:nth-child(odd) {
+  background-color: color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+.standing-item.standing-item--highlighted:hover {
+  background-color: color-mix(in srgb, var(--primary) 28%, transparent);
 }
 
 .standing-item-title {

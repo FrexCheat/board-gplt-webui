@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { MultiSelectOption } from "@/components/common/MultiSelect.vue";
 import type {
   IContest,
   IStudent,
@@ -44,6 +45,93 @@ interface AnswerDialogInfo {
   school: string;
   college?: string;
   class?: string;
+}
+
+type FilterKey = "name" | "school" | "college" | "class";
+
+type FilterState = Record<FilterKey, string[]>;
+
+interface FilterOptionSet {
+  name: MultiSelectOption[];
+  school: MultiSelectOption[];
+  college: MultiSelectOption[];
+  class: MultiSelectOption[];
+}
+
+interface FilterableStanding {
+  id: string;
+  name: string;
+  school: string;
+  college?: string;
+  class?: string;
+}
+
+const filterCollator = new Intl.Collator("zh-CN", { numeric: true });
+
+function toFilterOptions(values: Array<string | undefined>): MultiSelectOption[] {
+  const unique = new Set<string>();
+  for (const value of values) {
+    if (value) {
+      unique.add(value);
+    }
+  }
+  return Array.from(unique)
+    .sort((a, b) => filterCollator.compare(a, b))
+    .map(value => ({ label: value, value }));
+}
+
+function createFilterOptions(rows: FilterableStanding[]): FilterOptionSet {
+  return {
+    name: toFilterOptions(rows.map(row => row.name)),
+    school: toFilterOptions(rows.map(row => row.school)),
+    college: toFilterOptions(rows.map(row => row.college)),
+    class: toFilterOptions(rows.map(row => row.class)),
+  };
+}
+
+function hasActiveFilter(filters: FilterState): boolean {
+  return filters.name.length > 0
+    || filters.school.length > 0
+    || filters.college.length > 0
+    || filters.class.length > 0;
+}
+
+function isFilterMatched(row: FilterableStanding, filters: FilterState): boolean {
+  return (filters.name.length > 0 && filters.name.includes(row.name))
+    || (filters.school.length > 0 && filters.school.includes(row.school))
+    || (filters.college.length > 0 && row.college !== undefined && filters.college.includes(row.college))
+    || (filters.class.length > 0 && row.class !== undefined && filters.class.includes(row.class));
+}
+
+function applyFilters<T extends FilterableStanding>(
+  rows: T[],
+  filters: FilterState,
+): { rows: T[]; matchedIds: Set<string> } {
+  if (!hasActiveFilter(filters)) {
+    return {
+      rows,
+      matchedIds: new Set<string>(),
+    };
+  }
+
+  const matched: T[] = [];
+  const unmatched: T[] = [];
+  const matchedIds = new Set<string>();
+  for (const row of rows) {
+    if (isFilterMatched(row, filters)) {
+      matched.push(row);
+      matchedIds.add(row.id);
+    } else {
+      unmatched.push(row);
+    }
+  }
+  return {
+    rows: [
+      ...matched,
+      ...unmatched,
+    ],
+    matchedIds,
+  };
 }
 
 const contestData = ref({} as IContest);
@@ -198,10 +286,58 @@ const tableColumns = ref<AnswerTableColumn[]>([
   },
 ]);
 
-const optionalSchools = ref<{ label: string; value: string }[]>([]);
-const selectedSchools = ref<string[]>([]);
-const selectedStudentsStandings = ref<StudentStanding[]>([]);
-const selectedTeamsStandings = ref<TeamStanding[]>([]);
+const teamFilters = reactive<FilterState>({
+  name: [],
+  school: [],
+  college: [],
+  class: [],
+});
+const studentFilters = reactive<FilterState>({
+  name: [],
+  school: [],
+  college: [],
+  class: [],
+});
+const teamFilterOptions = computed(() => createFilterOptions(teamsStandings.value));
+const studentFilterOptions = computed(() => createFilterOptions(studentsStandings.value));
+
+const activeFilters = computed(() => activeView.value === "team"
+  ? teamFilters
+  : studentFilters);
+const activeFilterOptions = computed(() => activeView.value === "team"
+  ? teamFilterOptions.value
+  : studentFilterOptions.value);
+
+function createFilterModel(key: FilterKey) {
+  return computed<string[]>({
+    get: () => activeFilters.value[key],
+    set: (value) => {
+      activeFilters.value[key] = value;
+    },
+  });
+}
+
+const nameFilter = createFilterModel("name");
+const schoolFilter = createFilterModel("school");
+const collegeFilter = createFilterModel("college");
+const classFilter = createFilterModel("class");
+
+const nameFilterText = computed(() => activeView.value === "team"
+  ? {
+      placeholder: "筛选队伍",
+      searchPlaceholder: "搜索队伍...",
+      emptyText: "未找到队伍",
+      clearLabel: "清空队伍筛选",
+    }
+  : {
+      placeholder: "筛选姓名",
+      searchPlaceholder: "搜索姓名...",
+      emptyText: "未找到姓名",
+      clearLabel: "清空姓名筛选",
+    });
+
+const displayedTeams = computed(() => applyFilters(teamsStandings.value, teamFilters));
+const displayedStudents = computed(() => applyFilters(studentsStandings.value, studentFilters));
 
 function buildStudentTableData(data: StudentStanding[]): AnswerTableRow[] {
   const res: AnswerTableRow[] = [];
@@ -238,13 +374,6 @@ function onStudentItemClick(standing: StudentStanding) {
   isModalVisible.value = true;
 }
 
-function onSelectedSchoolsChange() {
-  selectedStudentsStandings.value = studentsStandings.value.filter(student => selectedSchools.value.length === 0 || selectedSchools.value.includes(student.school));
-  selectedTeamsStandings.value = teamsStandings.value.filter(team => selectedSchools.value.length === 0 || selectedSchools.value.includes(team.school));
-}
-
-watch(selectedSchools, onSelectedSchoolsChange, { deep: true });
-
 watch(data, async () => {
   if (data.value === null || data.value === undefined) {
     return;
@@ -260,17 +389,6 @@ watch(data, async () => {
   pioneerData.value = board.pioneer;
 
   title.value = `${contestData.value.title} | ZZULI GPLT Board`;
-
-  if (!firstLoaded.value) {
-    const _schools = teamsData.value.map(team => team.school);
-    optionalSchools.value = Array.from(new Set(_schools)).map(school => ({
-      label: school,
-      value: school,
-    }));
-  }
-
-  selectedStudentsStandings.value = studentsStandings.value.filter(student => selectedSchools.value.length === 0 || selectedSchools.value.includes(student.school));
-  selectedTeamsStandings.value = teamsStandings.value.filter(team => selectedSchools.value.length === 0 || selectedSchools.value.includes(team.school));
 
   firstLoaded.value = true;
 }, { immediate: true });
@@ -307,15 +425,45 @@ watch(data, async () => {
             <PioneerBoard :data="pioneerData" />
           </template>
           <template v-else>
-            <div class="flex items-center justify-between gap-4">
-              <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="min-w-48 flex-1">
                 <MultiSelect
-                  v-model="selectedSchools"
+                  v-model="nameFilter"
+                  :options="activeFilterOptions.name"
+                  :empty-text="nameFilterText.emptyText"
+                  :clear-label="nameFilterText.clearLabel"
+                  :placeholder="nameFilterText.placeholder"
+                  :search-placeholder="nameFilterText.searchPlaceholder"
+                />
+              </div>
+              <div class="min-w-48 flex-1">
+                <MultiSelect
+                  v-model="classFilter"
+                  empty-text="未找到班级"
+                  placeholder="筛选班级"
+                  clear-label="清空班级筛选"
+                  search-placeholder="搜索班级..."
+                  :options="activeFilterOptions.class"
+                />
+              </div>
+              <div class="min-w-48 flex-1">
+                <MultiSelect
+                  v-model="collegeFilter"
+                  empty-text="未找到学院"
+                  placeholder="筛选学院"
+                  clear-label="清空学院筛选"
+                  search-placeholder="搜索学院..."
+                  :options="activeFilterOptions.college"
+                />
+              </div>
+              <div class="min-w-48 flex-1">
+                <MultiSelect
+                  v-model="schoolFilter"
                   empty-text="未找到学校"
                   placeholder="筛选学校"
                   clear-label="清空学校筛选"
-                  :options="optionalSchools"
                   search-placeholder="搜索学校..."
+                  :options="activeFilterOptions.school"
                 />
               </div>
               <Button
@@ -334,21 +482,23 @@ watch(data, async () => {
             <div class="mt-4">
               <div v-if="activeView === 'team'">
                 <TeamItem
-                  v-for="(team, idx) in selectedTeamsStandings"
+                  v-for="(team, idx) in displayedTeams.rows"
                   :id="team.id"
                   :key="team.id"
                   :idx="idx"
                   :standing-data="team"
+                  :highlighted="displayedTeams.matchedIds.has(team.id)"
                   @click="onTeamItemClick(team)"
                 />
               </div>
               <div v-else>
                 <StudentItem
-                  v-for="(student, idx) in selectedStudentsStandings"
+                  v-for="(student, idx) in displayedStudents.rows"
                   :id="student.id"
                   :key="student.id"
                   :idx="idx"
                   :standing-data="student"
+                  :highlighted="displayedStudents.matchedIds.has(student.id)"
                   @click="onStudentItemClick(student)"
                 />
               </div>
