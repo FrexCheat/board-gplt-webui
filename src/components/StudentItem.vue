@@ -44,35 +44,40 @@ function isRenderByVisible() {
 </script>
 
 <template>
-  <div ref="el" class="standing_item_container">
+  <div
+    ref="el"
+    class="standing-item"
+  >
     <div v-if="isRenderByVisible()">
-      <div class="standing_item_title">
+      <div class="standing-item-title">
         <span>
           {{ props.standingData.name }} ——— {{ props.standingData.school }}
           {{ props.standingData.college ? ` ——— ${props.standingData.college}` : "" }}
           {{ props.standingData.class ? ` ——— ${props.standingData.class}` : "" }}
         </span>
       </div>
-      <div class="standing_item_row_container">
-        <div class="standing_item_row_rank">
-          <span>{{ props.standingData.rank }}</span>
+      <div class="flex w-full items-center">
+        <div class="inline-flex w-[10%] flex-[0_0_10%] items-center justify-center">
+          <span class="text-3xl font-extrabold text-yellow-400 italic">{{ props.standingData.rank }}</span>
         </div>
-        <div class="pipes">
-          <div class="head">
-            <img :src="`/data/logos/${Md5.hashStr(props.standingData.school).substring(0, 8)}.webp`">
+        <div class="standing-item-pipes">
+          <div class="progress-head">
+            <img
+              :src="`/data/logos/${Md5.hashStr(props.standingData.school).substring(0, 8)}.webp`"
+            >
           </div>
           <Tooltip>
             <TooltipTrigger as-child>
-              <div class="pipe">
+              <div class="progress-pipe">
                 <img
+                  class="progress-bar"
                   :src="progressPipe1"
-                  class="progress"
                   :style="{ width: `${Math.min(100, props.standingData.part1.ratio)}%` }"
                 >
                 <img
                   v-if="level === 'BASIC'"
                   :src="progressL1"
-                  class="circle"
+                  class="progress-circle"
                   :style="{ left: circleLeft(props.standingData.part1.ratio, 24) }"
                 >
               </div>
@@ -81,19 +86,22 @@ function isRenderByVisible() {
               {{ props.standingData.part1.score }} / {{ STU_PART1_MAX_SCORE }}
             </TooltipContent>
           </Tooltip>
-          <div :class="props.standingData.part1.score >= STU_PART1_MAX_SCORE ? 'node1' : 'node'" />
+          <div
+            class="progress-node"
+            :class="props.standingData.part1.score >= STU_PART1_MAX_SCORE ? 'progress-node--2' : 'progress-node--1'"
+          />
           <Tooltip>
             <TooltipTrigger as-child>
-              <div class="pipe">
+              <div class="progress-pipe">
                 <img
+                  class="progress-bar"
                   :src="level === 'BASIC' ? progressDark : progressPipe2"
-                  class="progress"
                   :style="{ width: `${Math.min(100, props.standingData.part2.ratio)}%` }"
                 >
                 <img
                   v-if="level === 'ADVANCED'"
                   :src="progressL2"
-                  class="circle"
+                  class="progress-circle"
                   :style="{ left: circleLeft(props.standingData.part2.ratio, 24) }"
                 >
               </div>
@@ -102,19 +110,23 @@ function isRenderByVisible() {
               {{ props.standingData.part2.score }} / {{ STU_PART2_MAX_SCORE }}
             </TooltipContent>
           </Tooltip>
-          <div :class="props.standingData.part2.score >= STU_PART2_MAX_SCORE ? 'node2' : 'node'" />
+          <div
+            class="progress-node"
+            :class="props.standingData.part2.score >= STU_PART2_MAX_SCORE ? 'progress-node--3' : 'progress-node--1'"
+          />
           <Tooltip>
             <TooltipTrigger as-child>
-              <div class="pipe">
+              <div class="progress-pipe">
                 <img
+                  class="progress-bar"
                   :src="level === 'SUMMIT' ? progressPipe3 : progressDark"
-                  class="progress"
                   :style="{ width: `${Math.min(100, props.standingData.part3.ratio)}%` }"
                 >
                 <img
                   v-if="level === 'SUMMIT'"
                   :src="progressL3"
-                  :class="props.standingData.part3.score >= STU_PART3_MAX_SCORE ? 'circleFull' : 'circle'"
+                  class="progress-circle"
+                  :class="{ 'progress-circle--full': props.standingData.part3.score >= STU_PART3_MAX_SCORE }"
                   :style="{ left: circleLeft(props.standingData.part3.ratio, props.standingData.part3.score >= STU_PART3_MAX_SCORE ? 6 : 24) }"
                 >
               </div>
@@ -123,10 +135,10 @@ function isRenderByVisible() {
               {{ props.standingData.part3.score }} / {{ STU_PART3_MAX_SCORE }}
             </TooltipContent>
           </Tooltip>
-          <div class="tail" />
+          <div class="progress-tail" />
         </div>
-        <div class="standing_item_row_rank">
-          <span>{{ props.standingData.score }}</span>
+        <div class="inline-flex w-[10%] flex-[0_0_10%] items-center justify-center">
+          <span class="text-3xl font-extrabold text-yellow-400 italic">{{ props.standingData.score }}</span>
         </div>
       </div>
     </div>
@@ -134,7 +146,7 @@ function isRenderByVisible() {
 </template>
 
 <style scoped>
-.standing_item_container {
+.standing-item {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -145,44 +157,20 @@ function isRenderByVisible() {
   transition: background 0.3s;
 }
 
-.standing_item_container:nth-child(odd) {
-  background-color: hsla(0, 0%, 0%, 0.2);
+.standing-item:nth-child(odd) {
+  background-color: rgba(0, 0, 0, 0.2);
 }
 
-.standing_item_container:hover {
-  background-color: rgba(0, 0, 0, 0.1);
+.standing-item:hover {
   cursor: pointer;
+  background-color: rgba(0, 0, 0, 0.1);
 }
 
-.standing_item_title {
+.standing-item-title {
   padding-left: calc(10% + 50px);
 }
 
-.standing_item_row_container {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
-.standing_item_row_rank {
-  display: inline-flex;
-  flex: 0 0 10%;
-  justify-content: center;
-  align-items: center;
-  width: 10%;
-}
-
-.standing_item_row_rank span {
-  color: #facc15;
-  /* yellow-400 */
-  font-weight: 800;
-  font-style: italic;
-  font-size: 1.875rem;
-  /* 30px */
-}
-
-.pipes {
+.standing-item-pipes {
   display: inline-block;
   flex: 0 0 80%;
   width: 80%;
@@ -190,19 +178,19 @@ function isRenderByVisible() {
   white-space: nowrap;
 }
 
-.pipes > div {
+.standing-item-pipes > div {
   position: relative;
   display: inline-block;
   vertical-align: middle;
 }
 
-.head {
+.progress-head {
   width: 45px;
   height: 50px;
   background-image: url("../assets/images/progress/progress-head.png");
 }
 
-.head img {
+.progress-head img {
   display: inline-block;
   width: 40px;
   height: 40px;
@@ -212,27 +200,23 @@ function isRenderByVisible() {
   border-radius: 50%;
 }
 
-.pipe {
+.progress-pipe {
   width: 240px;
   height: 28px;
   background-image: url("../assets/images/progress/progress-pipe.png");
 }
 
-.pipe img {
-  display: inline;
-}
-
-.progress {
+.progress-bar {
   position: relative;
-  z-index: 1;
   top: 4px;
-  display: inline-block;
+  z-index: 1;
+  display: inline;
   height: 20px;
   max-width: none;
   vertical-align: middle;
 }
 
-.circle {
+.progress-circle {
   position: absolute;
   z-index: 10;
   display: inline-block;
@@ -241,40 +225,29 @@ function isRenderByVisible() {
   vertical-align: middle;
 }
 
-.circleFull {
-  position: absolute;
-  z-index: 10;
-  display: inline-block;
-  max-width: none;
-  margin: -12px 0 0;
-  vertical-align: middle;
+.progress-circle--full {
+  margin-top: -12px;
 }
 
-.node {
-  position: relative;
+.progress-node {
   z-index: 2;
   width: 25px;
   height: 40px;
+}
+
+.progress-node--1 {
   background-image: url("../assets/images/progress/progress-node1.png");
 }
 
-.node1 {
-  position: relative;
-  z-index: 2;
-  width: 25px;
-  height: 40px;
+.progress-node--2 {
   background-image: url("../assets/images/progress/progress-node2.png");
 }
 
-.node2 {
-  position: relative;
-  z-index: 2;
-  width: 25px;
-  height: 40px;
+.progress-node--3 {
   background-image: url("../assets/images/progress/progress-node3.png");
 }
 
-.tail {
+.progress-tail {
   width: 45px;
   height: 50px;
   background-image: url("../assets/images/progress/progress-tail.png");

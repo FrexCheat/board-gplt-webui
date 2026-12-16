@@ -8,24 +8,12 @@ import type {
   TeamStanding,
 } from "@/libs/types";
 import type { RankView } from "@/types";
-import { Check, ChevronDown, CloudDownload, X } from "@lucide/vue";
-import Loading from "@/components/Loading.vue";
+import { CloudDownload, LoaderCircle } from "@lucide/vue";
+import MultiSelect from "@/components/common/MultiSelect.vue";
 import RankHeader from "@/components/RankHeader.vue";
 import StudentItem from "@/components/StudentItem.vue";
 import TeamItem from "@/components/TeamItem.vue";
 import { Button } from "@/components/ui/button";
-import {
-  Combobox,
-  ComboboxAnchor,
-  ComboboxEmpty,
-  ComboboxGroup,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxItemIndicator,
-  ComboboxList,
-  ComboboxTrigger,
-  ComboboxViewport,
-} from "@/components/ui/combobox";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useQueryData } from "@/composables/useQueryData";
@@ -248,10 +236,6 @@ function onSelectedSchoolsChange() {
   selectedTeamsStandings.value = teamsStandings.value.filter(team => selectedSchools.value.length === 0 || selectedSchools.value.includes(team.school));
 }
 
-function clearSelectedSchools() {
-  selectedSchools.value = [];
-}
-
 watch(selectedSchools, onSelectedSchoolsChange, { deep: true });
 
 watch(data, async () => {
@@ -285,111 +269,91 @@ watch(data, async () => {
 </script>
 
 <template>
-  <main class="rank_page">
+  <main>
     <RankHeader
       :title="headerTitle"
       :active-view="activeView"
       @select="activeView = $event"
     />
     <div class="body_wrapper">
-      <div class="body_pad">
-        <div v-if="activeView !== 'pioneer'" class="inner">
-          <template v-if="!firstLoaded">
-            <Loading v-if="!isError" />
-            <div v-else class="error_message">
-              {{ error }}
-            </div>
-          </template>
-          <template v-else>
-            <div class="toolbar">
-              <div class="school_select">
-                <Combobox v-model="selectedSchools" multiple>
-                  <ComboboxAnchor class="relative w-full">
-                    <ComboboxTrigger as-child>
-                      <Button variant="outline" class="school-select-trigger">
-                        <span
-                          class="truncate"
-                          :class="{ 'school-select-value--with-clear': selectedSchools.length > 0 }"
-                        >
-                          {{ selectedSchools.length > 0 ? selectedSchools.join("、") : "筛选学校" }}
-                        </span>
-                        <ChevronDown class="size-4 shrink-0 opacity-60" />
-                      </Button>
-                    </ComboboxTrigger>
-                    <Button
-                      v-if="selectedSchools.length > 0"
-                      variant="ghost"
-                      size="icon-xs"
-                      class="school-select-clear"
-                      aria-label="清空学校筛选"
-                      @click.stop="clearSelectedSchools"
-                    >
-                      <X class="size-3.5" />
-                    </Button>
-                  </ComboboxAnchor>
-                  <ComboboxList align="start">
-                    <ComboboxInput placeholder="搜索学校..." />
-                    <ComboboxEmpty>未找到学校</ComboboxEmpty>
-                    <ComboboxViewport>
-                      <ComboboxGroup>
-                        <ComboboxItem
-                          v-for="school in optionalSchools"
-                          :key="school.value"
-                          :value="school.value"
-                        >
-                          <span class="truncate">{{ school.label }}</span>
-                          <ComboboxItemIndicator>
-                            <Check class="size-4" />
-                          </ComboboxItemIndicator>
-                        </ComboboxItem>
-                      </ComboboxGroup>
-                    </ComboboxViewport>
-                  </ComboboxList>
-                </Combobox>
-              </div>
-              <Button
-                variant="ghost"
-                class="board-button"
-                @click="exportStandings(studentsStandings, teamsStandings, contestData.title)"
+      <div class="relative w-full px-2 py-px">
+        <div class="inner">
+          <template v-if="activeView !== 'pioneer'">
+            <template v-if="!firstLoaded">
+              <div
+                v-if="!isError"
+                class="flex justify-center pt-10"
               >
-                <CloudDownload class="size-4" :stroke-width="2" />
-                导出榜单数据
-              </Button>
-            </div>
+                <div class="flex items-center gap-5">
+                  <LoaderCircle class="size-6 animate-spin" />
+                  <span class="text-2xl font-extrabold">Loading Standings ......</span>
+                </div>
+              </div>
+              <div
+                v-else
+                class="flex justify-center pt-10 text-base font-extrabold"
+              >
+                {{ error }}
+              </div>
+            </template>
+            <template v-else>
+              <div class="flex items-center justify-between gap-4">
+                <div class="min-w-0 flex-1">
+                  <MultiSelect
+                    v-model="selectedSchools"
+                    empty-text="未找到学校"
+                    placeholder="筛选学校"
+                    clear-label="清空学校筛选"
+                    :options="optionalSchools"
+                    search-placeholder="搜索学校..."
+                  />
+                </div>
+                <Button
+                  variant="ghost"
+                  class="board-button"
+                  @click="exportStandings(studentsStandings, teamsStandings, contestData.title)"
+                >
+                  <CloudDownload
+                    class="size-4"
+                    :stroke-width="2"
+                  />
+                  导出榜单数据
+                </Button>
+              </div>
 
-            <div class="standing_list">
-              <div v-if="activeView === 'team'">
-                <TeamItem
-                  v-for="(team, idx) in selectedTeamsStandings"
-                  :id="team.id"
-                  :key="team.id"
-                  :idx="idx"
-                  :standing-data="team"
-                  @click="onTeamItemClick(team)"
-                />
+              <div class="mt-4">
+                <div v-if="activeView === 'team'">
+                  <TeamItem
+                    v-for="(team, idx) in selectedTeamsStandings"
+                    :id="team.id"
+                    :key="team.id"
+                    :idx="idx"
+                    :standing-data="team"
+                    @click="onTeamItemClick(team)"
+                  />
+                </div>
+                <div v-else>
+                  <StudentItem
+                    v-for="(student, idx) in selectedStudentsStandings"
+                    :id="student.id"
+                    :key="student.id"
+                    :idx="idx"
+                    :standing-data="student"
+                    @click="onStudentItemClick(student)"
+                  />
+                </div>
               </div>
-              <div v-else>
-                <StudentItem
-                  v-for="(student, idx) in selectedStudentsStandings"
-                  :id="student.id"
-                  :key="student.id"
-                  :idx="idx"
-                  :standing-data="student"
-                  @click="onStudentItemClick(student)"
-                />
-              </div>
-            </div>
+            </template>
           </template>
         </div>
-        <div v-else class="inner" />
       </div>
     </div>
   </main>
 
   <Dialog v-model:open="isModalVisible">
     <DialogContent
-      :show-close-button="false"
       class="answer-dialog"
+      :show-close-button="false"
     >
       <DialogTitle class="sr-only">
         学生答题情况
@@ -398,15 +362,19 @@ watch(data, async () => {
         {{ contestData.title }} 学生答题详情
       </DialogDescription>
       <div class="answer_dialog_body">
-        <Table class="answer-table w-full min-w-[1345px] max-w-[1460px] table-fixed">
+        <Table class="answer-table">
           <colgroup>
-            <col v-for="col in tableColumns" :key="col.colKey" :style="{ width: `${col.width}px` }">
+            <col
+              v-for="col in tableColumns"
+              :key="col.colKey"
+              :style="{ width: `${col.width}px` }"
+            >
           </colgroup>
-          <TableHeader class="[&_tr]:border-b-0">
-            <TableRow v-if="dialogInfo" class="border-0 hover:bg-transparent">
+          <TableHeader>
+            <TableRow v-if="dialogInfo">
               <TableHead
-                :colspan="tableColumns.length"
                 class="answer-info-cell"
+                :colspan="tableColumns.length"
               >
                 <span class="answer-info-text">
                   {{ dialogInfo.name }} ——— {{ dialogInfo.school }}
@@ -415,7 +383,7 @@ watch(data, async () => {
                 </span>
               </TableHead>
             </TableRow>
-            <TableRow class="border-0 hover:bg-transparent">
+            <TableRow>
               <TableHead
                 v-for="col in tableColumns"
                 :key="col.colKey"
@@ -429,7 +397,6 @@ watch(data, async () => {
             <TableRow
               v-for="row in tableData"
               :key="row.id"
-              class="border-0 hover:bg-transparent"
             >
               <TableCell
                 v-for="col in tableColumns"
@@ -469,12 +436,6 @@ watch(data, async () => {
     100% auto;
 }
 
-.body_pad {
-  position: relative;
-  width: 100%;
-  padding: 1px 8px;
-}
-
 .inner {
   position: relative;
   z-index: 10;
@@ -492,81 +453,19 @@ watch(data, async () => {
   -webkit-backdrop-filter: blur(15px);
 }
 
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.school_select {
-  flex: 1;
-  min-width: 0;
-}
-
-.toolbar .board-button {
-  flex: none;
-}
-
-.standing_list {
-  margin-top: 1rem;
-}
-
-.error_message {
-  display: flex;
-  justify-content: center;
-  padding-top: 2.5rem;
-  font-weight: 800;
-  font-size: 1rem;
-}
-
 .board-button {
+  flex: none;
   height: 2rem;
   padding: 0 1rem;
   gap: 0.375rem;
   color: var(--primary);
   border: 1px solid color-mix(in srgb, var(--primary) 70%, transparent);
-  border-radius: 0.375rem;
+  border-radius: var(--radius);
   background-color: transparent;
 }
 
 .board-button:hover {
   color: var(--primary);
   background-color: color-mix(in srgb, var(--primary) 10%, transparent);
-}
-
-.school-select-trigger {
-  width: 100%;
-  height: 2rem;
-  justify-content: space-between;
-  padding: 0 0.75rem;
-  color: rgba(255, 255, 255, 0.9);
-  border: 1px solid #4b4b4b;
-  border-radius: 0.375rem;
-  background-color: rgba(36, 36, 36, 0.8);
-}
-
-.school-select-value--with-clear {
-  margin-right: 2.25rem;
-}
-
-.school-select-trigger:hover,
-.school-select-trigger[aria-expanded="true"] {
-  color: rgba(255, 255, 255, 0.9);
-  border-color: var(--primary);
-  background-color: rgba(36, 36, 36, 0.9);
-}
-
-.school-select-clear {
-  position: absolute;
-  top: 50%;
-  right: 2.25rem;
-  transform: translateY(-50%);
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.school-select-clear:hover {
-  color: #ffffff;
-  background-color: transparent;
 }
 </style>

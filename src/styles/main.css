@@ -1,0 +1,84 @@
+/* Global non-base styles. Component-scoped styles stay in their SFCs. */
+
+/* Dialog content is teleported, so its styles live here. */
+.answer-dialog {
+  width: 90vw;
+  max-width: min(90vw, calc(1460px + 3rem + 2px));
+  padding: 1.5rem;
+  color: var(--foreground);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.5rem;
+  background-color: var(--card);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.answer_dialog_body {
+  max-height: calc(90vh - 3rem);
+  overflow: auto;
+}
+
+.answer-table {
+  width: 100%;
+  min-width: 1345px;
+  max-width: 1460px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.answer-dialog .answer-table th,
+.answer-dialog .answer-table td {
+  height: 36px;
+  padding: 0.375rem 0.5rem;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+  text-align: center;
+  white-space: nowrap;
+  background-color: var(--card);
+}
+
+.answer-dialog .answer-table th {
+  border-top: 1px solid var(--border);
+  font-weight: 500;
+  background-color: var(--secondary);
+}
+
+.answer-dialog .answer-table th:first-child,
+.answer-dialog .answer-table td:first-child {
+  border-left: 1px solid var(--border);
+}
+
+.answer-dialog .answer-table tr {
+  border: 0;
+  background-color: transparent;
+}
+
+.answer-dialog .answer-table tbody tr:hover td:not(.table_lv1_col):not(.table_lv2_col):not(.table_lv3_col) {
+  background-color: var(--secondary);
+}
+
+.answer-dialog .answer-table td.table_lv1_col {
+  background-color: #113e7249;
+}
+
+.answer-dialog .answer-table td.table_lv2_col {
+  background-color: #7a510f49;
+}
+
+.answer-dialog .answer-table td.table_lv3_col {
+  background-color: #8a171749;
+}
+
+.answer-dialog .answer-table th.answer-info-cell {
+  padding-left: 0.75rem;
+  font-weight: 600;
+  text-align: left;
+  border-bottom: 0;
+}
+
+.answer-dialog .answer-info-text {
+  position: sticky;
+  left: 0.75rem;
+  display: inline-block;
+}
