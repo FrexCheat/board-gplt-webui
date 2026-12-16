@@ -46,10 +46,15 @@ interface AnswerTableRow {
 interface AnswerTableColumn {
   title: string;
   colKey: string;
-  align?: "center";
   width?: number;
   className?: string;
-  fixed?: "left" | "right";
+}
+
+interface AnswerDialogInfo {
+  name: string;
+  school: string;
+  college?: string;
+  class?: string;
 }
 
 const contestData = ref({} as IContest);
@@ -70,154 +75,131 @@ const headerTitle = computed(() => contestData.value.title ?? "");
 
 const isModalVisible = ref(false);
 const tableData = ref<AnswerTableRow[]>([]);
+const dialogInfo = ref<AnswerDialogInfo | null>(null);
 
 const tableColumns = ref<AnswerTableColumn[]>([
   {
     title: "#",
     colKey: "rank",
-    align: "center",
     width: 60,
     className: "sticky left-0 z-20",
-    fixed: "left",
   },
   {
     title: "姓名",
     colKey: "name",
-    align: "center",
     width: 90,
     className: "sticky left-[60px] z-20",
-    fixed: "left",
   },
   {
     title: "1-1",
     colKey: "1-1",
     className: "table_lv1_col",
-    align: "center",
     width: 60,
   },
   {
     title: "1-2",
     colKey: "1-2",
     className: "table_lv1_col",
-    align: "center",
     width: 60,
   },
   {
     title: "1-3",
     colKey: "1-3",
     className: "table_lv1_col",
-    align: "center",
     width: 60,
   },
   {
     title: "1-4",
     colKey: "1-4",
     className: "table_lv1_col",
-    align: "center",
     width: 60,
   },
   {
     title: "1-5",
     colKey: "1-5",
     className: "table_lv1_col",
-    align: "center",
     width: 60,
   },
   {
     title: "1-6",
     colKey: "1-6",
     className: "table_lv1_col",
-    align: "center",
     width: 60,
   },
   {
     title: "1-7",
     colKey: "1-7",
     className: "table_lv1_col",
-    align: "center",
     width: 60,
   },
   {
     title: "1-8",
     colKey: "1-8",
     className: "table_lv1_col",
-    align: "center",
     width: 60,
   },
   {
     title: "2-1",
     colKey: "2-1",
     className: "table_lv2_col",
-    align: "center",
     width: 60,
   },
   {
     title: "2-2",
     colKey: "2-2",
     className: "table_lv2_col",
-    align: "center",
     width: 60,
   },
   {
     title: "2-3",
     colKey: "2-3",
     className: "table_lv2_col",
-    align: "center",
     width: 60,
   },
   {
     title: "2-4",
     colKey: "2-4",
     className: "table_lv2_col",
-    align: "center",
     width: 60,
   },
   {
     title: "3-1",
     colKey: "3-1",
     className: "table_lv3_col",
-    align: "center",
     width: 60,
   },
   {
     title: "3-2",
     colKey: "3-2",
     className: "table_lv3_col",
-    align: "center",
     width: 60,
   },
   {
     title: "3-3",
     colKey: "3-3",
     className: "table_lv3_col",
-    align: "center",
     width: 60,
   },
   {
     title: "基础分",
     colKey: "part1",
-    align: "center",
     width: 75,
   },
   {
     title: "进阶分",
     colKey: "part2",
-    align: "center",
     width: 75,
   },
   {
     title: "登顶分",
     colKey: "part3",
-    align: "center",
     width: 75,
   },
   {
     title: "总分",
     colKey: "score",
-    align: "center",
     width: 70,
     className: "sticky right-0 z-20",
-    fixed: "right",
   },
 ]);
 
@@ -246,16 +228,18 @@ function buildStudentTableData(data: StudentStanding[]): AnswerTableRow[] {
   return res;
 }
 
-function onTeamItemClick(id: string) {
+function onTeamItemClick(team: TeamStanding) {
   const t_s_standings = studentsStandings.value.filter(
-    stu => stu.team_id === id,
+    stu => stu.team_id === team.id,
   );
   tableData.value = buildStudentTableData(t_s_standings);
+  dialogInfo.value = team;
   isModalVisible.value = true;
 }
 
 function onStudentItemClick(standing: StudentStanding) {
   tableData.value = buildStudentTableData([standing]);
+  dialogInfo.value = standing;
   isModalVisible.value = true;
 }
 
@@ -323,7 +307,10 @@ watch(data, async () => {
                   <ComboboxAnchor class="relative w-full">
                     <ComboboxTrigger as-child>
                       <Button variant="outline" class="school-select-trigger">
-                        <span class="truncate">
+                        <span
+                          class="truncate"
+                          :class="{ 'school-select-value--with-clear': selectedSchools.length > 0 }"
+                        >
                           {{ selectedSchools.length > 0 ? selectedSchools.join("、") : "筛选学校" }}
                         </span>
                         <ChevronDown class="size-4 shrink-0 opacity-60" />
@@ -378,7 +365,7 @@ watch(data, async () => {
                   :key="team.id"
                   :idx="idx"
                   :standing-data="team"
-                  @click="onTeamItemClick(team.id)"
+                  @click="onTeamItemClick(team)"
                 />
               </div>
               <div v-else>
@@ -394,6 +381,7 @@ watch(data, async () => {
             </div>
           </template>
         </div>
+        <div v-else class="inner" />
       </div>
     </div>
   </main>
@@ -410,11 +398,23 @@ watch(data, async () => {
         {{ contestData.title }} 学生答题详情
       </DialogDescription>
       <div class="answer_dialog_body">
-        <Table class="answer-table w-full min-w-[1345px] table-fixed">
+        <Table class="answer-table w-full min-w-[1345px] max-w-[1460px] table-fixed">
           <colgroup>
             <col v-for="col in tableColumns" :key="col.colKey" :style="{ width: `${col.width}px` }">
           </colgroup>
           <TableHeader class="[&_tr]:border-b-0">
+            <TableRow v-if="dialogInfo" class="border-0 hover:bg-transparent">
+              <TableHead
+                :colspan="tableColumns.length"
+                class="answer-info-cell"
+              >
+                <span class="answer-info-text">
+                  {{ dialogInfo.name }} ——— {{ dialogInfo.school }}
+                  {{ dialogInfo.college ? ` ——— ${dialogInfo.college}` : "" }}
+                  {{ dialogInfo.class ? ` ——— ${dialogInfo.class}` : "" }}
+                </span>
+              </TableHead>
+            </TableRow>
             <TableRow class="border-0 hover:bg-transparent">
               <TableHead
                 v-for="col in tableColumns"
@@ -539,11 +539,15 @@ watch(data, async () => {
   width: 100%;
   height: 2rem;
   justify-content: space-between;
-  padding: 0 3.5rem 0 0.75rem;
+  padding: 0 0.75rem;
   color: rgba(255, 255, 255, 0.9);
   border: 1px solid #4b4b4b;
   border-radius: 0.375rem;
   background-color: rgba(36, 36, 36, 0.8);
+}
+
+.school-select-value--with-clear {
+  margin-right: 2.25rem;
 }
 
 .school-select-trigger:hover,
@@ -556,7 +560,7 @@ watch(data, async () => {
 .school-select-clear {
   position: absolute;
   top: 50%;
-  right: 2rem;
+  right: 2.25rem;
   transform: translateY(-50%);
   color: rgba(255, 255, 255, 0.55);
 }

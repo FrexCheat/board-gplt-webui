@@ -67,7 +67,7 @@ textarea {
 
 .answer-dialog {
   width: 90vw;
-  max-width: 90vw;
+  max-width: min(90vw, calc(1460px + 3rem + 2px));
   padding: 1.5rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 0.5rem;
@@ -102,6 +102,19 @@ textarea {
   border-top: 1px solid #4b4b4b;
   background-color: #2b2b2b;
   font-weight: 500;
+}
+
+.answer-table th.answer-info-cell {
+  padding-left: 0.75rem;
+  font-weight: 600;
+  text-align: left;
+  border-bottom: 0;
+}
+
+.answer-info-text {
+  position: sticky;
+  left: 0.75rem;
+  display: inline-block;
 }
 
 .answer-table th:first-child,

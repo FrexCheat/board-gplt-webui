@@ -25,25 +25,25 @@ const links: { view: RankView; label: string }[] = [
       <img class="ladder" src="../assets/images/gplt/rank-ladder.png" alt="">
       <div class="switch_row">
         <div class="switcher">
-          <span class="current">
+          <h1 class="current">
             {{ title }}
             <span v-if="title" class="cast" aria-hidden="true">{{ title }}</span>
-          </span>
+          </h1>
         </div>
       </div>
-      <nav class="links" aria-label="榜单切换">
-        <a
+      <div class="links" role="group" aria-label="榜单切换">
+        <button
           v-for="link in links"
           :key="link.view"
-          href="#"
+          type="button"
           :class="{ active: activeView === link.view }"
-          :aria-current="activeView === link.view ? 'page' : undefined"
-          @click.prevent="$emit('select', link.view)"
+          :aria-pressed="activeView === link.view"
+          @click="$emit('select', link.view)"
         >
           {{ link.label }}
           <span class="cast" aria-hidden="true">{{ link.label }}</span>
-        </a>
-      </nav>
+        </button>
+      </div>
       <div class="logo">
         <div class="logo_inner">
           <img src="../assets/images/gplt/logo.png" alt="GPLT">
@@ -118,6 +118,7 @@ const links: { view: RankView; label: string }[] = [
   position: absolute;
   top: 50%;
   left: 50%;
+  margin: 0;
   color: white;
   font-size: 22px;
   font-weight: 600;
@@ -129,7 +130,7 @@ const links: { view: RankView; label: string }[] = [
 }
 
 .current .cast,
-.links a .cast {
+.links button .cast {
   position: absolute;
   top: 100%;
   left: 0;
@@ -153,19 +154,30 @@ const links: { view: RankView; label: string }[] = [
   margin-left: -400px;
 }
 
-.links a {
+.links button {
   position: relative;
   flex: 1;
+  padding: 0;
   color: white;
+  font-family: inherit;
   font-size: 25px;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+  background: transparent;
+  border: 0;
+  appearance: none;
 }
 
-.links a.active {
+.links button.active {
   color: hsl(175, 100%, 62%);
   text-shadow: 0 0 10px hsl(175, 100%, 62%);
+}
+
+.links button:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid hsl(175, 100%, 62%);
+  outline-offset: 4px;
 }
 
 .logo_inner {

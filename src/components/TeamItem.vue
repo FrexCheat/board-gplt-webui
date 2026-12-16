@@ -27,8 +27,8 @@ const isVisible = useElementVisibility(el);
 const advancedIncluded = computed(() => props.standingData.part1.status);
 const summitIncluded = computed(() => props.standingData.part2.status);
 
-function circleLeft(ratio: number) {
-  return `${Math.max(0, (Math.min(100, Math.max(0, ratio)) / 100) * 240 - 24)}px`;
+function circleLeft(ratio: number, offset: number) {
+  return `${Math.max(0, (Math.min(100, Math.max(0, ratio)) / 100) * 240 - offset)}px`;
 }
 
 function isRenderByVisible() {
@@ -52,7 +52,7 @@ function isRenderByVisible() {
         </div>
         <div class="pipes">
           <div class="head">
-            <img :src="`/data/logos/${Md5.hashStr(props.standingData.school).substring(0, 8)}.webp`" alt="logo">
+            <img :src="`/data/logos/${Md5.hashStr(props.standingData.school).substring(0, 8)}.webp`">
           </div>
           <Tooltip>
             <TooltipTrigger as-child>
@@ -61,14 +61,12 @@ function isRenderByVisible() {
                   :src="progressPipe1"
                   class="progress"
                   :style="{ width: `${Math.min(100, props.standingData.part1.ratio)}%` }"
-                  alt="progress"
                 >
                 <img
                   v-if="!advancedIncluded"
                   :src="progressL1"
                   class="circle"
-                  :style="{ left: circleLeft(props.standingData.part1.ratio) }"
-                  alt="node"
+                  :style="{ left: circleLeft(props.standingData.part1.ratio, 24) }"
                 >
               </div>
             </TooltipTrigger>
@@ -84,14 +82,12 @@ function isRenderByVisible() {
                   :src="advancedIncluded ? progressPipe2 : progressDark"
                   class="progress"
                   :style="{ width: `${Math.min(100, props.standingData.part2.ratio)}%` }"
-                  alt="progress"
                 >
                 <img
                   v-if="advancedIncluded && !summitIncluded"
                   :src="progressL2"
                   class="circle"
-                  :style="{ left: circleLeft(props.standingData.part2.ratio) }"
-                  alt="node"
+                  :style="{ left: circleLeft(props.standingData.part2.ratio, 24) }"
                 >
               </div>
             </TooltipTrigger>
@@ -107,14 +103,12 @@ function isRenderByVisible() {
                   :src="summitIncluded ? progressPipe3 : progressDark"
                   class="progress"
                   :style="{ width: `${Math.min(100, props.standingData.part3.ratio)}%` }"
-                  alt="progress"
                 >
                 <img
                   v-if="summitIncluded"
                   :src="progressL3"
-                  class="circle"
-                  :style="{ left: circleLeft(props.standingData.part3.ratio) }"
-                  alt="node"
+                  :class="props.standingData.part3.score >= TEAM_PART3_MAX_SCORE ? 'circleFull' : 'circle'"
+                  :style="{ left: circleLeft(props.standingData.part3.ratio, props.standingData.part3.score >= TEAM_PART3_MAX_SCORE ? 6 : 24) }"
                 >
               </div>
             </TooltipTrigger>
@@ -139,6 +133,7 @@ function isRenderByVisible() {
   flex-direction: column;
   gap: 0.5rem;
   width: 100%;
+  min-height: 106px;
   padding: 12px 5px;
   transition: background 0.3s;
 }
@@ -236,6 +231,15 @@ function isRenderByVisible() {
   display: inline-block;
   max-width: none;
   margin: -13px 0 0;
+  vertical-align: middle;
+}
+
+.circleFull {
+  position: absolute;
+  z-index: 10;
+  display: inline-block;
+  max-width: none;
+  margin: -12px 0 0;
   vertical-align: middle;
 }
 

@@ -10,7 +10,7 @@ const props = defineProps<ComboboxGroupProps & {
   heading?: string
 }>()
 
-const delegatedProps = reactiveOmit(props, 'class')
+const delegatedProps = reactiveOmit(props, 'class', 'heading')
 </script>
 
 <template>
