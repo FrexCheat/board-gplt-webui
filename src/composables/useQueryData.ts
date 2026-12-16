@@ -1,36 +1,41 @@
-import type { IContest, IRanking, IStudent, ITeam } from "@/libs/types";
+import type { IContest, IRun, IStudent, ITeam } from "@/libs/types";
 import { useQuery } from "@tanstack/vue-query";
 
 export interface QueryData {
   contest: IContest;
   students: IStudent[];
   teams: ITeam[];
-  ranking: IRanking[];
+  runs: IRun[];
 }
 
 async function fetch_data(): Promise<QueryData> {
-  const res = [
-    await fetch("/data/contest.json"),
-    await fetch("/data/students.json"),
-    await fetch("/data/teams.json"),
-    await fetch("/data/rankings.json"),
+  const urls = [
+    "/data/contest.json",
+    "/data/students.json",
+    "/data/teams.json",
+    "/data/run.json",
   ];
+  const res = await Promise.all(urls.map(url => fetch(url)));
+  const failed = res.find(response => response.status < 200 || response.status >= 300);
 
-  if (!res[0] || res[0].status >= 300 || res[0].status < 200) {
-    const { status, statusText } = res[0] || { status: "-", statusText: "-" };
+  if (failed) {
+    const { status, statusText } = failed;
     throw new Error(`fetch data failed. [status=${status}] [statusText=${statusText}]`);
   }
 
-  const p = Promise.all(res.map(r => r.json())).then((res) => {
-    return {
-      contest: res[0],
-      students: res[1],
-      teams: res[2],
-      ranking: res[3],
-    };
-  });
+  const [contest, students, teams, runs] = await Promise.all(res.map(response => response.json())) as [
+    IContest,
+    IStudent[],
+    ITeam[],
+    IRun[],
+  ];
 
-  return p;
+  return {
+    contest,
+    students,
+    teams,
+    runs,
+  };
 }
 
 export function useQueryData(queryOnce = false) {

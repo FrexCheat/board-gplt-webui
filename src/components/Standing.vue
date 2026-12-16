@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import type {
   IContest,
-  IRanking,
   IStudent,
   ITeam,
+  PioneerBoardData,
   StudentStanding,
   TeamStanding,
 } from "@/libs/types";
 import type { RankView } from "@/types";
 import { CloudDownload, LoaderCircle } from "@lucide/vue";
 import MultiSelect from "@/components/common/MultiSelect.vue";
+import PioneerBoard from "@/components/PioneerBoard.vue";
 import RankHeader from "@/components/RankHeader.vue";
 import StudentItem from "@/components/StudentItem.vue";
 import TeamItem from "@/components/TeamItem.vue";
@@ -17,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useQueryData } from "@/composables/useQueryData";
-import { buildStudentBoard, buildTeamBoard } from "@/libs/core/board";
+import { buildBoard } from "@/libs/core/board";
 import { exportStandings } from "@/libs/core/export";
 
 interface AnswerTableRow {
@@ -48,10 +49,16 @@ interface AnswerDialogInfo {
 const contestData = ref({} as IContest);
 const studentsData = ref<IStudent[]>([]);
 const teamsData = ref<ITeam[]>([]);
-const rankingData = ref<IRanking[]>([]);
 
 const studentsStandings = ref<StudentStanding[]>([]);
 const teamsStandings = ref<TeamStanding[]>([]);
+const pioneerData = ref<PioneerBoardData>({
+  topCoder: [],
+  summitPerson: [],
+  advancedPerson: [],
+  summitTeam: [],
+  advancedTeam: [],
+});
 
 const { data, isError, error } = useQueryData();
 
@@ -246,10 +253,11 @@ watch(data, async () => {
   contestData.value = data.value.contest;
   studentsData.value = data.value.students;
   teamsData.value = data.value.teams;
-  rankingData.value = data.value.ranking;
 
-  studentsStandings.value = buildStudentBoard(contestData.value, studentsData.value, rankingData.value);
-  teamsStandings.value = buildTeamBoard(contestData.value, studentsData.value, teamsData.value, rankingData.value);
+  const board = buildBoard(contestData.value, studentsData.value, teamsData.value, data.value.runs);
+  studentsStandings.value = board.students;
+  teamsStandings.value = board.teams;
+  pioneerData.value = board.pioneer;
 
   title.value = `${contestData.value.title} | ZZULI GPLT Board`;
 
@@ -278,72 +286,73 @@ watch(data, async () => {
     <div class="body_wrapper">
       <div class="relative w-full px-2 py-px">
         <div class="inner">
-          <template v-if="activeView !== 'pioneer'">
-            <template v-if="!firstLoaded">
-              <div
-                v-if="!isError"
-                class="flex justify-center pt-10"
+          <template v-if="!firstLoaded">
+            <div
+              v-if="!isError"
+              class="flex justify-center pt-10"
+            >
+              <div class="flex items-center gap-5">
+                <LoaderCircle class="size-6 animate-spin" />
+                <span class="text-2xl font-extrabold">Loading Standings ......</span>
+              </div>
+            </div>
+            <div
+              v-else
+              class="flex justify-center pt-10 text-base font-extrabold"
+            >
+              {{ error }}
+            </div>
+          </template>
+          <template v-else-if="activeView === 'pioneer'">
+            <PioneerBoard :data="pioneerData" />
+          </template>
+          <template v-else>
+            <div class="flex items-center justify-between gap-4">
+              <div class="min-w-0 flex-1">
+                <MultiSelect
+                  v-model="selectedSchools"
+                  empty-text="未找到学校"
+                  placeholder="筛选学校"
+                  clear-label="清空学校筛选"
+                  :options="optionalSchools"
+                  search-placeholder="搜索学校..."
+                />
+              </div>
+              <Button
+                variant="ghost"
+                class="board-button"
+                @click="exportStandings(studentsStandings, teamsStandings, contestData.title)"
               >
-                <div class="flex items-center gap-5">
-                  <LoaderCircle class="size-6 animate-spin" />
-                  <span class="text-2xl font-extrabold">Loading Standings ......</span>
-                </div>
-              </div>
-              <div
-                v-else
-                class="flex justify-center pt-10 text-base font-extrabold"
-              >
-                {{ error }}
-              </div>
-            </template>
-            <template v-else>
-              <div class="flex items-center justify-between gap-4">
-                <div class="min-w-0 flex-1">
-                  <MultiSelect
-                    v-model="selectedSchools"
-                    empty-text="未找到学校"
-                    placeholder="筛选学校"
-                    clear-label="清空学校筛选"
-                    :options="optionalSchools"
-                    search-placeholder="搜索学校..."
-                  />
-                </div>
-                <Button
-                  variant="ghost"
-                  class="board-button"
-                  @click="exportStandings(studentsStandings, teamsStandings, contestData.title)"
-                >
-                  <CloudDownload
-                    class="size-4"
-                    :stroke-width="2"
-                  />
-                  导出榜单数据
-                </Button>
-              </div>
+                <CloudDownload
+                  class="size-4"
+                  :stroke-width="2"
+                />
+                导出榜单数据
+              </Button>
+            </div>
 
-              <div class="mt-4">
-                <div v-if="activeView === 'team'">
-                  <TeamItem
-                    v-for="(team, idx) in selectedTeamsStandings"
-                    :id="team.id"
-                    :key="team.id"
-                    :idx="idx"
-                    :standing-data="team"
-                    @click="onTeamItemClick(team)"
-                  />
-                </div>
-                <div v-else>
-                  <StudentItem
-                    v-for="(student, idx) in selectedStudentsStandings"
-                    :id="student.id"
-                    :key="student.id"
-                    :idx="idx"
-                    :standing-data="student"
-                    @click="onStudentItemClick(student)"
-                  />
-                </div>
+            <div class="mt-4">
+              <div v-if="activeView === 'team'">
+                <TeamItem
+                  v-for="(team, idx) in selectedTeamsStandings"
+                  :id="team.id"
+                  :key="team.id"
+                  :idx="idx"
+                  :standing-data="team"
+                  @click="onTeamItemClick(team)"
+                />
               </div>
-            </template>
+              <div v-else>
+                <StudentItem
+                  v-for="(student, idx) in selectedStudentsStandings"
+                  :id="student.id"
+                  :key="student.id"
+                  :idx="idx"
+                  :standing-data="student"
+                  @click="onStudentItemClick(student)"
+                />
+              </div>
+            </div>
           </template>
         </div>
       </div>

@@ -1,5 +1,6 @@
 export * from "./contest";
+export * from "./pioneer";
 export * from "./problem";
-export * from "./ranking";
+export * from "./run";
 export * from "./student";
 export * from "./team";

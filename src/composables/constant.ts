@@ -10,3 +10,5 @@ export const STU_PART3_MAX_SCORE = 90;
 export const TEAM_PART1_MAX_SCORE = 1000;
 export const TEAM_PART2_MAX_SCORE = 1000;
 export const TEAM_PART3_MAX_SCORE = 900;
+export const TEAM_BASIC_THRESHOLD = 800;
+export const TEAM_ADVANCED_THRESHOLD = 400;
