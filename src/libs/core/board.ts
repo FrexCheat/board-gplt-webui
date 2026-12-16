@@ -237,6 +237,7 @@ export function buildBoard(contest: IContest, students: IStudent[], teams: ITeam
       ...student,
       rank: 0,
       score: part1Score + part2Score + part3Score,
+      pioneers: {},
       problems_score: contest.problems.map((problem, index) => ({
         id: problem.id,
         label: problem.label,
@@ -325,6 +326,7 @@ export function buildBoard(contest: IContest, students: IStudent[], teams: ITeam
       ...team,
       rank: 0,
       score: part1Score + (advancedIncluded ? part2Score : 0) + (summitIncluded ? part3Score : 0),
+      pioneers: { advancedPerson: [], summitPerson: [] },
       part1: { score: part1Score, ratio: (part1Score / TEAM_PART1_MAX_SCORE) * 100, status: advancedIncluded },
       part2: { score: part2Score, ratio: (part2Score / TEAM_PART2_MAX_SCORE) * 100, status: summitIncluded },
       part3: { score: part3Score, ratio: (part3Score / TEAM_PART3_MAX_SCORE) * 100, status: false },
@@ -434,6 +436,37 @@ export function buildBoard(contest: IContest, students: IStudent[], teams: ITeam
     summitTeam: pickPioneerEntries(summitTeamCandidates),
     advancedTeam: pickPioneerEntries(advancedTeamCandidates),
   };
+
+  function assignTeamPioneerRanks(entries: PioneerEntry[], key: "advancedTeam" | "summitTeam") {
+    entries.forEach((entry, index) => {
+      const standing = teamStandingById.get(entry.id);
+      if (standing) {
+        standing.pioneers[key] = index + 1;
+      }
+    });
+  }
+
+  function assignPersonPioneerRanks(entries: PioneerEntry[], key: "advancedPerson" | "summitPerson") {
+    entries.forEach((entry, index) => {
+      const rank = index + 1;
+      const standing = studentStandingById.get(entry.id);
+      if (standing) {
+        standing.pioneers[key] = rank;
+      }
+      const teamId = participantTeamId.get(entry.id);
+      const teamStanding = teamId
+        ? teamStandingById.get(teamId)
+        : undefined;
+      if (teamStanding) {
+        teamStanding.pioneers[key].push(rank);
+      }
+    });
+  }
+
+  assignTeamPioneerRanks(pioneer.advancedTeam, "advancedTeam");
+  assignTeamPioneerRanks(pioneer.summitTeam, "summitTeam");
+  assignPersonPioneerRanks(pioneer.advancedPerson, "advancedPerson");
+  assignPersonPioneerRanks(pioneer.summitPerson, "summitPerson");
 
   return {
     students: studentRankings.map(({ standing }) => standing),

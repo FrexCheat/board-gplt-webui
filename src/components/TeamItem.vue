@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TeamStanding } from "@/libs/types";
+import type { PioneerBadge, TeamStanding } from "@/libs/types";
 import { Md5 } from "ts-md5";
 import progressDark from "@/assets/images/progress/progress-dark.png";
 import progressL1 from "@/assets/images/progress/progress-l1.png";
@@ -8,6 +8,7 @@ import progressL3 from "@/assets/images/progress/progress-l3.png";
 import progressPipe1 from "@/assets/images/progress/progress-pipe1.png";
 import progressPipe2 from "@/assets/images/progress/progress-pipe2.png";
 import progressPipe3 from "@/assets/images/progress/progress-pipe3.png";
+import PioneerBadges from "@/components/PioneerBadges.vue";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   TEAM_PART1_MAX_SCORE,
@@ -26,6 +27,24 @@ const isVisible = useElementVisibility(el);
 
 const advancedIncluded = computed(() => props.standingData.part1.status);
 const summitIncluded = computed(() => props.standingData.part2.status);
+
+const pioneerBadges = computed(() => {
+  const { advancedTeam, advancedPerson, summitTeam, summitPerson } = props.standingData.pioneers;
+  const part1: PioneerBadge[] = advancedTeam
+    ? [
+        { type: "team-advanced", rank: advancedTeam },
+      ]
+    : [];
+  const part2: PioneerBadge[] = [];
+  if (summitTeam) {
+    part2.push({ type: "team-summit", rank: summitTeam });
+  }
+  for (const rank of advancedPerson) {
+    part2.push({ type: "person-advanced", rank });
+  }
+  const part3: PioneerBadge[] = summitPerson.map(rank => ({ type: "person-summit", rank }));
+  return { part1, part2, part3 };
+});
 
 function circleLeft(ratio: number, offset: number) {
   return `${Math.max(0, (Math.min(100, Math.max(0, ratio)) / 100) * 240 - offset)}px`;
@@ -59,75 +78,84 @@ function isRenderByVisible() {
               :src="`/data/logos/${Md5.hashStr(props.standingData.school).substring(0, 8)}.webp`"
             >
           </div>
-          <Tooltip>
-            <TooltipTrigger as-child>
-              <div class="progress-pipe">
-                <img
-                  class="progress-bar"
-                  :src="progressPipe1"
-                  :style="{ width: `${Math.min(100, props.standingData.part1.ratio)}%` }"
-                >
-                <img
-                  v-if="!advancedIncluded"
-                  :src="progressL1"
-                  class="progress-circle"
-                  :style="{ left: circleLeft(props.standingData.part1.ratio, 24) }"
-                >
-              </div>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              {{ props.standingData.part1.score }} / {{ TEAM_PART1_MAX_SCORE }}
-            </TooltipContent>
-          </Tooltip>
+          <div class="progress-pipe-wrap">
+            <Tooltip>
+              <TooltipTrigger as-child>
+                <div class="progress-pipe">
+                  <img
+                    class="progress-bar"
+                    :src="progressPipe1"
+                    :style="{ width: `${Math.min(100, props.standingData.part1.ratio)}%` }"
+                  >
+                  <img
+                    v-if="!advancedIncluded"
+                    :src="progressL1"
+                    class="progress-circle"
+                    :style="{ left: circleLeft(props.standingData.part1.ratio, 24) }"
+                  >
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                {{ props.standingData.part1.score }} / {{ TEAM_PART1_MAX_SCORE }}
+              </TooltipContent>
+            </Tooltip>
+            <PioneerBadges :badges="pioneerBadges.part1" />
+          </div>
           <div
             class="progress-node"
             :class="props.standingData.part1.score >= TEAM_PART1_MAX_SCORE ? 'progress-node--2' : 'progress-node--1'"
           />
-          <Tooltip>
-            <TooltipTrigger as-child>
-              <div class="progress-pipe">
-                <img
-                  class="progress-bar"
-                  :src="advancedIncluded ? progressPipe2 : progressDark"
-                  :style="{ width: `${Math.min(100, props.standingData.part2.ratio)}%` }"
-                >
-                <img
-                  v-if="advancedIncluded && !summitIncluded"
-                  :src="progressL2"
-                  class="progress-circle"
-                  :style="{ left: circleLeft(props.standingData.part2.ratio, 24) }"
-                >
-              </div>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              {{ props.standingData.part2.score }} / {{ TEAM_PART2_MAX_SCORE }}
-            </TooltipContent>
-          </Tooltip>
+          <div class="progress-pipe-wrap">
+            <Tooltip>
+              <TooltipTrigger as-child>
+                <div class="progress-pipe">
+                  <img
+                    class="progress-bar"
+                    :src="advancedIncluded ? progressPipe2 : progressDark"
+                    :style="{ width: `${Math.min(100, props.standingData.part2.ratio)}%` }"
+                  >
+                  <img
+                    v-if="advancedIncluded && !summitIncluded"
+                    :src="progressL2"
+                    class="progress-circle"
+                    :style="{ left: circleLeft(props.standingData.part2.ratio, 24) }"
+                  >
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                {{ props.standingData.part2.score }} / {{ TEAM_PART2_MAX_SCORE }}
+              </TooltipContent>
+            </Tooltip>
+            <PioneerBadges :badges="pioneerBadges.part2" />
+          </div>
           <div
             class="progress-node"
             :class="props.standingData.part2.score >= TEAM_PART2_MAX_SCORE ? 'progress-node--3' : 'progress-node--1'"
           />
-          <Tooltip>
-            <TooltipTrigger as-child>
-              <div class="progress-pipe">
-                <img
-                  class="progress-bar"
-                  :src="summitIncluded ? progressPipe3 : progressDark"
-                  :style="{ width: `${Math.min(100, props.standingData.part3.ratio)}%` }"
-                >
-                <img
-                  v-if="summitIncluded"
-                  :src="progressL3"
-                  class="progress-circle"
-                  :class="{ 'progress-circle--full': props.standingData.part3.score >= TEAM_PART3_MAX_SCORE }"
-                  :style="{ left: circleLeft(props.standingData.part3.ratio, props.standingData.part3.score >= TEAM_PART3_MAX_SCORE ? 6 : 24) }"
-                >
-              </div>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              {{ props.standingData.part3.score }} / {{ TEAM_PART3_MAX_SCORE }}
-            </TooltipContent>
-          </Tooltip>
+          <div class="progress-pipe-wrap">
+            <Tooltip>
+              <TooltipTrigger as-child>
+                <div class="progress-pipe">
+                  <img
+                    class="progress-bar"
+                    :src="summitIncluded ? progressPipe3 : progressDark"
+                    :style="{ width: `${Math.min(100, props.standingData.part3.ratio)}%` }"
+                  >
+                  <img
+                    v-if="summitIncluded"
+                    :src="progressL3"
+                    class="progress-circle"
+                    :class="{ 'progress-circle--full': props.standingData.part3.score >= TEAM_PART3_MAX_SCORE }"
+                    :style="{ left: circleLeft(props.standingData.part3.ratio, props.standingData.part3.score >= TEAM_PART3_MAX_SCORE ? 6 : 24) }"
+                  >
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                {{ props.standingData.part3.score }} / {{ TEAM_PART3_MAX_SCORE }}
+              </TooltipContent>
+            </Tooltip>
+            <PioneerBadges :badges="pioneerBadges.part3" />
+          </div>
           <div class="progress-tail" />
         </div>
         <div class="inline-flex w-[10%] flex-[0_0_10%] items-center justify-center">
@@ -145,7 +173,7 @@ function isRenderByVisible() {
   flex-direction: column;
   gap: 0.5rem;
   width: 100%;
-  min-height: 106px;
+  min-height: 120px;
   padding: 12px 5px;
   transition: background 0.3s;
 }
@@ -194,6 +222,7 @@ function isRenderByVisible() {
 }
 
 .progress-pipe {
+  position: relative;
   width: 240px;
   height: 28px;
   background-image: url("../assets/images/progress/progress-pipe.png");

@@ -1,3 +1,5 @@
+import type { TeamPioneerRanks } from "./pioneer";
+
 export interface ITeam {
   id: string;
   name: string;
@@ -14,6 +16,7 @@ export interface TeamStanding {
   class?: string;
   rank: number;
   score: number;
+  pioneers: TeamPioneerRanks;
   part1: { score: number; ratio: number; status: boolean };
   part2: { score: number; ratio: number; status: boolean };
   part3: { score: number; ratio: number; status: boolean };

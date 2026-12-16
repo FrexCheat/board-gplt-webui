@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { StudentStanding } from "@/libs/types";
+import type { PioneerBadge, StudentStanding } from "@/libs/types";
 import { Md5 } from "ts-md5";
 import progressDark from "@/assets/images/progress/progress-dark.png";
 import progressL1 from "@/assets/images/progress/progress-l1.png";
@@ -8,6 +8,7 @@ import progressL3 from "@/assets/images/progress/progress-l3.png";
 import progressPipe1 from "@/assets/images/progress/progress-pipe1.png";
 import progressPipe2 from "@/assets/images/progress/progress-pipe2.png";
 import progressPipe3 from "@/assets/images/progress/progress-pipe3.png";
+import PioneerBadges from "@/components/PioneerBadges.vue";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   STU_PART1_MAX_SCORE,
@@ -32,6 +33,21 @@ const level = computed(() => {
     return "ADVANCED";
   }
   return "BASIC";
+});
+
+const pioneerBadges = computed(() => {
+  const { advancedPerson, summitPerson } = props.standingData.pioneers;
+  const part2: PioneerBadge[] = advancedPerson
+    ? [
+        { type: "person-advanced", rank: advancedPerson },
+      ]
+    : [];
+  const part3: PioneerBadge[] = summitPerson
+    ? [
+        { type: "person-summit", rank: summitPerson },
+      ]
+    : [];
+  return { part2, part3 };
 });
 
 function circleLeft(ratio: number, offset: number) {
@@ -66,75 +82,83 @@ function isRenderByVisible() {
               :src="`/data/logos/${Md5.hashStr(props.standingData.school).substring(0, 8)}.webp`"
             >
           </div>
-          <Tooltip>
-            <TooltipTrigger as-child>
-              <div class="progress-pipe">
-                <img
-                  class="progress-bar"
-                  :src="progressPipe1"
-                  :style="{ width: `${Math.min(100, props.standingData.part1.ratio)}%` }"
-                >
-                <img
-                  v-if="level === 'BASIC'"
-                  :src="progressL1"
-                  class="progress-circle"
-                  :style="{ left: circleLeft(props.standingData.part1.ratio, 24) }"
-                >
-              </div>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              {{ props.standingData.part1.score }} / {{ STU_PART1_MAX_SCORE }}
-            </TooltipContent>
-          </Tooltip>
+          <div class="progress-pipe-wrap">
+            <Tooltip>
+              <TooltipTrigger as-child>
+                <div class="progress-pipe">
+                  <img
+                    class="progress-bar"
+                    :src="progressPipe1"
+                    :style="{ width: `${Math.min(100, props.standingData.part1.ratio)}%` }"
+                  >
+                  <img
+                    v-if="level === 'BASIC'"
+                    :src="progressL1"
+                    class="progress-circle"
+                    :style="{ left: circleLeft(props.standingData.part1.ratio, 24) }"
+                  >
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                {{ props.standingData.part1.score }} / {{ STU_PART1_MAX_SCORE }}
+              </TooltipContent>
+            </Tooltip>
+          </div>
           <div
             class="progress-node"
             :class="props.standingData.part1.score >= STU_PART1_MAX_SCORE ? 'progress-node--2' : 'progress-node--1'"
           />
-          <Tooltip>
-            <TooltipTrigger as-child>
-              <div class="progress-pipe">
-                <img
-                  class="progress-bar"
-                  :src="level === 'BASIC' ? progressDark : progressPipe2"
-                  :style="{ width: `${Math.min(100, props.standingData.part2.ratio)}%` }"
-                >
-                <img
-                  v-if="level === 'ADVANCED'"
-                  :src="progressL2"
-                  class="progress-circle"
-                  :style="{ left: circleLeft(props.standingData.part2.ratio, 24) }"
-                >
-              </div>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              {{ props.standingData.part2.score }} / {{ STU_PART2_MAX_SCORE }}
-            </TooltipContent>
-          </Tooltip>
+          <div class="progress-pipe-wrap">
+            <Tooltip>
+              <TooltipTrigger as-child>
+                <div class="progress-pipe">
+                  <img
+                    class="progress-bar"
+                    :src="level === 'BASIC' ? progressDark : progressPipe2"
+                    :style="{ width: `${Math.min(100, props.standingData.part2.ratio)}%` }"
+                  >
+                  <img
+                    v-if="level === 'ADVANCED'"
+                    :src="progressL2"
+                    class="progress-circle"
+                    :style="{ left: circleLeft(props.standingData.part2.ratio, 24) }"
+                  >
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                {{ props.standingData.part2.score }} / {{ STU_PART2_MAX_SCORE }}
+              </TooltipContent>
+            </Tooltip>
+            <PioneerBadges :badges="pioneerBadges.part2" />
+          </div>
           <div
             class="progress-node"
             :class="props.standingData.part2.score >= STU_PART2_MAX_SCORE ? 'progress-node--3' : 'progress-node--1'"
           />
-          <Tooltip>
-            <TooltipTrigger as-child>
-              <div class="progress-pipe">
-                <img
-                  class="progress-bar"
-                  :src="level === 'SUMMIT' ? progressPipe3 : progressDark"
-                  :style="{ width: `${Math.min(100, props.standingData.part3.ratio)}%` }"
-                >
-                <img
-                  v-if="level === 'SUMMIT'"
-                  :src="progressL3"
-                  class="progress-circle"
-                  :class="{ 'progress-circle--full': props.standingData.part3.score >= STU_PART3_MAX_SCORE }"
-                  :style="{ left: circleLeft(props.standingData.part3.ratio, props.standingData.part3.score >= STU_PART3_MAX_SCORE ? 6 : 24) }"
-                >
-              </div>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              {{ props.standingData.part3.score }} / {{ STU_PART3_MAX_SCORE }}
-            </TooltipContent>
-          </Tooltip>
+          <div class="progress-pipe-wrap">
+            <Tooltip>
+              <TooltipTrigger as-child>
+                <div class="progress-pipe">
+                  <img
+                    class="progress-bar"
+                    :src="level === 'SUMMIT' ? progressPipe3 : progressDark"
+                    :style="{ width: `${Math.min(100, props.standingData.part3.ratio)}%` }"
+                  >
+                  <img
+                    v-if="level === 'SUMMIT'"
+                    :src="progressL3"
+                    class="progress-circle"
+                    :class="{ 'progress-circle--full': props.standingData.part3.score >= STU_PART3_MAX_SCORE }"
+                    :style="{ left: circleLeft(props.standingData.part3.ratio, props.standingData.part3.score >= STU_PART3_MAX_SCORE ? 6 : 24) }"
+                  >
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                {{ props.standingData.part3.score }} / {{ STU_PART3_MAX_SCORE }}
+              </TooltipContent>
+            </Tooltip>
+            <PioneerBadges :badges="pioneerBadges.part3" />
+          </div>
           <div class="progress-tail" />
         </div>
         <div class="inline-flex w-[10%] flex-[0_0_10%] items-center justify-center">
@@ -152,7 +176,7 @@ function isRenderByVisible() {
   flex-direction: column;
   gap: 0.5rem;
   width: 100%;
-  min-height: 106px;
+  min-height: 120px;
   padding: 12px 5px;
   transition: background 0.3s;
 }
@@ -201,6 +225,7 @@ function isRenderByVisible() {
 }
 
 .progress-pipe {
+  position: relative;
   width: 240px;
   height: 28px;
   background-image: url("../assets/images/progress/progress-pipe.png");

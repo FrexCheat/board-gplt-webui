@@ -1,3 +1,4 @@
+import type { StudentPioneerRanks } from "./pioneer";
 import type { IProblem } from "./problem";
 
 export interface IStudent {
@@ -18,6 +19,7 @@ export interface StudentStanding {
   class?: string;
   rank: number;
   score: number;
+  pioneers: StudentPioneerRanks;
   problems_score: IProblem[];
   part1: { score: number; ratio: number };
   part2: { score: number; ratio: number };
