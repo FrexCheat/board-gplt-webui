@@ -609,7 +609,13 @@ watch(data, async () => {
   background-color: hsla(213, 11%, 20%, 0.1);
   box-shadow: 0 0 5px hsla(175, 100%, 62%, 0.6);
   backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
+}
+
+/* Lightning CSS keeps only the last of duplicate vendor aliases, so split the Safari fallback. */
+@supports not (backdrop-filter: blur(15px)) {
+  .inner {
+    -webkit-backdrop-filter: blur(15px);
+  }
 }
 
 .board-button {
